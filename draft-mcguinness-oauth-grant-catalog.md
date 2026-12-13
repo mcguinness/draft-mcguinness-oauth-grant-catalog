@@ -633,6 +633,10 @@ use an entry if any of the following conditions holds.
 * The Resource Authorization Server does not support the grant types
   needed to redeem grants described by the entry ({{id-jag}}).
 
+A Resource Authorization Server that publishes
+`authorization_grant_profiles_supported` MUST list the profile of every
+entry it offers.
+
 The Grant Issuer MUST validate any Protected Resource Metadata it
 obtains under {{Section 3.3 of RFC9728}} before using the corresponding
 entry. Whether to require retrieval for every HTTPS resource is open
