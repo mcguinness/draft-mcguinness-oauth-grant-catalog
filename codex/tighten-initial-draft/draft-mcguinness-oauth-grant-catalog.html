@@ -1974,34 +1974,33 @@ a requirement.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-public-metadata" class="section-name selfRef">Public Metadata</a>
         </h3>
 <p id="section-5.2-1">The Grant Issuer checks entries against validated Authorization Server
-Metadata and any Protected Resource Metadata it obtains. It <span class="bcp14">MUST NOT</span>
-use an entry if any of the following conditions holds.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+Metadata. For HTTPS resources, it <span class="bcp14">MAY</span> retrieve Protected Resource
+Metadata using the <code>oauth-protected-resource</code> well-known URI suffix
+(<span><a href="https://rfc-editor.org/rfc/rfc9728#section-3" class="relref">Section 3</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>). It <span class="bcp14">MUST</span> validate any such metadata it
+obtains under <span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> before using the entry.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">The Grant Issuer <span class="bcp14">MUST NOT</span> use an entry if any of the following holds.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.2-2.1">
-            <p id="section-5.2-2.1.1">The Resource Authorization Server publishes
+<li class="normal" id="section-5.2-3.1">
+            <p id="section-5.2-3.1.1">The Resource Authorization Server publishes
 <code>authorization_grant_profiles_supported</code> and omits the entry's
-profile.<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
+profile.<a href="#section-5.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.2-2.2">
-            <p id="section-5.2-2.2.1">Either metadata document contains
+          <li class="normal" id="section-5.2-3.2">
+            <p id="section-5.2-3.2.1">Either metadata document contains
 <code>authorization_details_types_supported</code> and the entry lists a type
-absent from that member.<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
+absent from that member.<a href="#section-5.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.2-2.3">
-            <p id="section-5.2-2.3.1">The Resource Authorization Server does not support the grant types
-needed to redeem grants described by the entry (<a href="#id-jag" class="auto internal xref">Section 6</a>).<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.2-3.3">
+            <p id="section-5.2-3.3.1">The Resource Authorization Server does not support the grant types
+needed to redeem grants described by the entry (<a href="#id-jag" class="auto internal xref">Section 6</a>).<a href="#section-5.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-3">A Resource Authorization Server that publishes
+<p id="section-5.2-4">A Resource Authorization Server that publishes
 <code>authorization_grant_profiles_supported</code> <span class="bcp14">MUST</span> list the profile of every
-entry it offers.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+entry it offers.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
 <div id="optional-metadata">
-<p id="section-5.2-4">The Grant Issuer <span class="bcp14">MUST</span> validate any Protected Resource Metadata it
-obtains under <span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> before using the corresponding
-entry. Whether to require retrieval for every HTTPS resource is open
-(<a href="#open-issues" class="auto internal xref">Appendix "Open Questions"</a>). Some public lists can be incomplete.
-For example, a scope can appear in an entry even if <code>scopes_supported</code>
-omits it. Public metadata cannot add permissions to an entry.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
+<p id="section-5.2-5">An entry can include scopes omitted from <code>scopes_supported</code>.
+Public metadata cannot add permissions to an entry.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 </div>
 </section>
 </div>
@@ -2789,7 +2788,8 @@ How would a shared client registration identify the issuer tenant?
 </li>
         <li class="normal" id="appendix-A-2.2">
           <p id="appendix-A-2.2.1">Should the Grant Issuer fetch Protected Resource Metadata for every
-HTTPS resource? What if previously available metadata disappears?
+HTTPS resource? Can the Grant Issuer use a previously excluded entry
+if the metadata that excluded it becomes unavailable?
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">Issue #32</a><a href="#appendix-A-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.3">
