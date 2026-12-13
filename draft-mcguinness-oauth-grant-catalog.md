@@ -1037,6 +1037,22 @@ The RFC Editor is asked to remove this appendix before publication.
 
 The RFC Editor is asked to remove this appendix before publication.
 
+-02
+
+* Narrow the draft to ID-JAG and the OAuth retrieval protocol, with
+  one running example. Remove the extension framework, supporting
+  metadata, rationale, and example appendices.
+
+* Make retrieval of Protected Resource Metadata optional
+  ([issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
+
+* End an approval when its tenant, catalog reference, entry, or
+  revision leaves the view; it no longer resumes when they return.
+
+-01
+
+* Editorial restructuring; no normative changes.
+
 -00
 
 * Initial version.
