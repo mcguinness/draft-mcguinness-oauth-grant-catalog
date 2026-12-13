@@ -332,7 +332,8 @@ Authorization Server MUST change `revision` when the profile, resource,
 permitted inputs, or requirements change. It MUST NOT reuse a revision
 for different rules. Array order and explicit use of a default value
 are immaterial. Changes to presentation strings or documentation links
-alone do not require a new revision.
+alone do not require a new revision. When comparing two copies of an
+entry, the Grant Issuer considers only the members it understands.
 
 The revision lets the Grant Issuer detect changes to an entry. An
 HTTP entity tag applies to the entire document ({{refresh}}).
