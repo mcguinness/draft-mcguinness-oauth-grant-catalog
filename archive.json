@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-03T05:50:11.022168+00:00",
+  "timestamp": "2026-12-13T12:19:05.665980+00:00",
   "repo": "mcguinness/draft-mcguinness-oauth-grant-catalog",
   "labels": [
     {
@@ -219,6 +219,24 @@
       "body": "Listed in the draft's [Open Issues](https://mcguinness.github.io/draft-mcguinness-oauth-grant-catalog/draft-mcguinness-oauth-grant-catalog.html#open-issues) appendix.\n\n> Evidence that a Resource Authorization Server can generate entries and revisions from the configuration it enforces, and that independent Grant Issuers configure the same integration from one catalog with less manual work.\n",
       "createdAt": "2026-11-02T20:30:42Z",
       "updatedAt": "2026-11-02T20:30:42Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 32,
+      "id": "I_kwDOVfd2Z88AAAABn7RdTw",
+      "title": "Protected Resource Metadata retrieval",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "open-issue"
+      ],
+      "body": "Listed in the draft's [Open Issues](https://mcguinness.github.io/draft-mcguinness-oauth-grant-catalog/draft-mcguinness-oauth-grant-catalog.html#open-issues) appendix.\n\n> Whether the Grant Issuer must retrieve Protected Resource Metadata for every HTTPS resource named in a Relationship View, and what it does when metadata it obtained earlier disappears, is open. -01 required an attempt for every HTTPS resource ([Composition with Public Metadata](https://mcguinness.github.io/draft-mcguinness-oauth-grant-catalog/draft-mcguinness-oauth-grant-catalog.html#composition)). -02 checks only the metadata the Grant Issuer obtains, so two Grant Issuers can disagree on whether the same entry is usable.",
+      "createdAt": "2026-12-13T02:11:01Z",
+      "updatedAt": "2026-12-13T04:13:08Z",
       "closedAt": null,
       "comments": []
     }
@@ -817,6 +835,32 @@
       "mergeCommit": {
         "oid": "6657ee78baea8b486cec479bea84cfb1ab748dd1"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 31,
+      "id": "PR_kwDOVfd2Z88AAAABWY9anQ",
+      "title": "Reduce the OAuth Grant Catalog scope for -02",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/31",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "## Summary\n\nReduce the draft from 16,662 to 5,534 words for -02. The draft now covers the ID-JAG profile and the OAuth retrieval protocol, with one Messages API example running from the Relationship View through retrieval, approval, and ID-JAG issuance. The wire format is unchanged: JSON members, the catalog access assertion, token request parameters, the metadata member, the scope value, and the media types match -01.\n\n## Removed\n\n- The general extension framework and Grant Profile Definitions. A five-bullet checklist for other grant profiles now opens the ID-JAG section.\n- The retrieval-protocol abstraction, Optional Supporting Metadata (#17), and client inventory text.\n- The Protocol Overview principles. Each one remains as a rule in its own section.\n- The design rationale and the example appendices. One sentence of rationale for the signed assertion remains.\n\n## Normative changes from -01\n\n- Entries are checked against Authorization Server Metadata only, not Protected Resource Metadata. That metadata serves client discovery (ID-JAG Section 9.6), and the catalog already identifies the resources offered to the relationship. Optional retrieval with a veto would let two Grant Issuers disagree on the same entry. Closes #32.\n- An approval ends when its tenant, catalog reference, entry, or revision leaves the installed view, and does not resume if that state returns (#12).\n\n## Restored after review\n\n- The signing key comes from the Grant Issuer's `jwks_uri` or is provisioned for the relationship.\n- When comparing two copies of an entry, a Grant Issuer considers only the members it understands.\n- Malformed entry content skips the entry and does not reject the view.\n- The token endpoint enforces the 300-second assertion lifetime.\n- A server that publishes `authorization_grant_profiles_supported` lists every entry's profile.\n- A Resource Authorization Server can stop issuance sooner by serving a view with no target tenants.\n- The DPoP binding rule cites ID-JAG Section 9.11.1.1 instead of restating it.\n- The anchors that issues #12, #14, #17, and #19 link to are restored.\n\n## Open questions\n\nClient authentication in place of the assertion (#13), reapproval (#12), freshness and termination (#16), must-understand extensions (#19), and client discovery (#15).\n\n## Verification\n\n- `make next` builds draft-mcguinness-oauth-grant-catalog-02.\n- No unresolved or uncited references, and no lines over 72 characters.\n- Document History restores -00 and -01 and adds -02.\n",
+      "createdAt": "2026-12-12T22:00:59Z",
+      "updatedAt": "2026-12-13T04:13:07Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-grant-catalog",
+      "baseRefName": "main",
+      "baseRefOid": "6657ee78baea8b486cec479bea84cfb1ab748dd1",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-grant-catalog",
+      "headRefName": "codex/tighten-initial-draft",
+      "headRefOid": "1c2760d88b57311f85e18238d2d098be2dc55f77",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
