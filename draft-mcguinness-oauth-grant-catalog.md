@@ -364,8 +364,9 @@ Grant Issuer                         Resource Authorization Server
 ## Prerequisites and Discovery {#as-metadata}
 
 The servers agree outside this protocol on the relationship, eligible
-target tenants, trusted signing keys and algorithms, and whether
-client authentication or DPoP binding of the assertion is required.
+target tenants, the source of signing keys, allowed algorithms, and
+whether client authentication or DPoP binding of the assertion is
+required.
 For a multi-tenant Grant Issuer, the servers use the stable,
 issuer-specific `tenant` value in {{OpenID.Enterprise}}. The account
 categories `personal` and `organization` cannot identify a tenant.
@@ -496,9 +497,10 @@ only if all of the following checks succeed.
 
 2. Validate the assertion under {{Section 3 of RFC7523}} and
    {{assertion}}. Check the protected `typ` and verify the signature
-   with a key and algorithm trusted for the configured issuer
-   {{RFC8725}}. Reject expired assertions and assertions issued in the
-   future, allowing for clock skew.
+   with an algorithm allowed for the configured issuer {{RFC8725}} and
+   a key from the `jwks_uri` in its metadata {{RFC8414}} or provisioned
+   for the relationship. Reject expired assertions and assertions
+   issued in the future, allowing for clock skew.
 
 3. Verify that `iss` and the presence and value of `tenant` identify
    a currently authorized relationship. If it requires client
