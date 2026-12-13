@@ -656,8 +656,10 @@ values. The following rules apply when the view changes.
 
 * A new tenant or entry conveys no approval. A change to the view
   MUST NOT expand an existing approval.
-* If the tenant, catalog, or entry disappears, the Grant Issuer MUST
-  stop issuing grants that depend on it.
+* When the approved tenant, catalog reference, entry, or revision
+  leaves the installed view, the approval ends and the Grant Issuer
+  MUST stop issuing grants under it. The approval does not resume if
+  that state returns.
 * If the tenant references a different catalog or the entry has a
   different revision, the Grant Issuer MUST obtain approval for the
   new selection before using it. A change to `display` alone with
