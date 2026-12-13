@@ -621,10 +621,8 @@ a requirement.
 ## Public Metadata {#composition}
 
 The Grant Issuer checks entries against validated Authorization Server
-Metadata. For HTTPS resources, it MAY retrieve Protected Resource
-Metadata using the `oauth-protected-resource` well-known URI suffix
-({{Section 3 of RFC9728}}). It MUST validate any such metadata it
-obtains under {{Section 3.3 of RFC9728}} before using the entry.
+Metadata, not Protected Resource Metadata {{RFC9728}}. The catalog
+already identifies the resources offered to the relationship.
 
 The Grant Issuer MUST NOT use an entry if any of the following holds.
 
@@ -632,9 +630,9 @@ The Grant Issuer MUST NOT use an entry if any of the following holds.
   `authorization_grant_profiles_supported` and omits the entry's
   profile.
 
-* Either metadata document contains
-  `authorization_details_types_supported` and the entry lists a type
-  absent from that member.
+* The Resource Authorization Server publishes
+  `authorization_details_types_supported` and omits a type that the
+  entry lists.
 
 * The Resource Authorization Server does not support the grant types
   needed to redeem grants described by the entry ({{id-jag}}).
@@ -878,10 +876,10 @@ TLS server authentication. A revision provides no integrity guarantee.
 The Grant Issuer SHOULD limit response size after decompression and
 treat an oversized response as a failed retrieval.
 
-When following a documentation link or retrieving metadata for a
-resource named in the view, the Grant Issuer MUST NOT send catalog
-credentials. It SHOULD restrict outbound destinations to prevent
-server-side request forgery ({{Section 7.7 of RFC9728}}).
+When following a documentation link in the view, the Grant Issuer
+MUST NOT send catalog credentials. It SHOULD restrict outbound
+destinations to prevent server-side request forgery
+({{Section 7.7 of RFC9728}}).
 
 # Privacy Considerations {#privacy}
 
@@ -1056,10 +1054,6 @@ The RFC Editor is asked to remove this appendix before publication.
   How would a shared client registration identify the issuer tenant?
   [Issue #13](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/13)
 
-* Should the Grant Issuer fetch Protected Resource Metadata for every
-  HTTPS resource? Can the Grant Issuer use a previously excluded entry
-  if the metadata that excluded it becomes unavailable?
-  [Issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)
 
 * When can approval survive a revision that preserves the approved
   subset, or the return of a withdrawn entry?
@@ -1087,7 +1081,7 @@ The RFC Editor is asked to remove this appendix before publication.
   one running example. Remove the extension framework, supporting
   metadata, rationale, and example appendices.
 
-* Make retrieval of Protected Resource Metadata optional
+* Stop checking entries against Protected Resource Metadata
   ([issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
 
 * End an approval when its tenant, catalog reference, entry, or
