@@ -621,8 +621,12 @@ a requirement.
 ## Public Metadata {#composition}
 
 The Grant Issuer checks entries against validated Authorization Server
-Metadata and any Protected Resource Metadata it obtains. It MUST NOT
-use an entry if any of the following conditions holds.
+Metadata. For HTTPS resources, it MAY retrieve Protected Resource
+Metadata using the `oauth-protected-resource` well-known URI suffix
+({{Section 3 of RFC9728}}). It MUST validate any such metadata it
+obtains under {{Section 3.3 of RFC9728}} before using the entry.
+
+The Grant Issuer MUST NOT use an entry if any of the following holds.
 
 * The Resource Authorization Server publishes
   `authorization_grant_profiles_supported` and omits the entry's
@@ -639,12 +643,8 @@ A Resource Authorization Server that publishes
 `authorization_grant_profiles_supported` MUST list the profile of every
 entry it offers.
 
-The Grant Issuer MUST validate any Protected Resource Metadata it
-obtains under {{Section 3.3 of RFC9728}} before using the corresponding
-entry. Whether to require retrieval for every HTTPS resource is open
-({{open-issues}}). Some public lists can be incomplete.
-For example, a scope can appear in an entry even if `scopes_supported`
-omits it. Public metadata cannot add permissions to an entry.
+An entry can include scopes omitted from `scopes_supported`.
+Public metadata cannot add permissions to an entry.
 {: #optional-metadata}
 
 ## Approval and Changes {#installation}
@@ -1057,7 +1057,8 @@ The RFC Editor is asked to remove this appendix before publication.
   [Issue #13](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/13)
 
 * Should the Grant Issuer fetch Protected Resource Metadata for every
-  HTTPS resource? What if previously available metadata disappears?
+  HTTPS resource? Can the Grant Issuer use a previously excluded entry
+  if the metadata that excluded it becomes unavailable?
   [Issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)
 
 * When can approval survive a revision that preserves the approved
