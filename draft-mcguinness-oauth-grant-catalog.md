@@ -114,6 +114,7 @@ establish trust and agree on which tenants participate, the issuing
 server retrieves its catalog and checks for changes. Its administrator
 chooses which entries to approve. The client continues to request and
 redeem grants as specified by {{ID-JAG}}.
+{: #overview}
 
 The catalog supplies configuration. Each server still decides whether
 to authorize a particular request. Client registration, mapping client
@@ -615,6 +616,7 @@ restricts issuance MUST prevent implementations unaware of the
 restriction from using the entry, for example by using a distinct
 profile identifier. An unrecognized method or format cannot satisfy
 a requirement.
+{: #extensibility}
 
 ## Public Metadata {#composition}
 
@@ -643,6 +645,7 @@ entry. Whether to require retrieval for every HTTPS resource is open
 ({{open-issues}}). Some public lists can be incomplete.
 For example, a scope can appear in an entry even if `scopes_supported`
 omits it. Public metadata cannot add permissions to an entry.
+{: #optional-metadata}
 
 ## Approval and Changes {#installation}
 
@@ -678,6 +681,7 @@ For example, adding `messages.archive` to the entry in {{fig-view}}
 changes its revision. Under these rules the administrator reviews the
 new revision even if the enterprise only uses `messages.read`. Whether
 that review is necessary is an open question ({{open-issues}}).
+{: #example-lifecycle}
 
 The Grant Issuer SHOULD refresh the view periodically and stop using
 it when the time since the last successful retrieval or confirmation
@@ -744,6 +748,7 @@ policy must still select a single resource. If no approved entry
 permits an otherwise valid request for a known target, the IdP
 Authorization Server returns `access_denied`
 ({{Section 4.3.4.3 of ID-JAG}}).
+{: #clients}
 
 ## Mapping an Entry to Claims {#jwt-reserved}
 
