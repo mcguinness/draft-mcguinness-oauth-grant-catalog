@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        12 December 2026
-Expires: 15 June 2027
+Intended status: Standards Track                        13 December 2026
+Expires: 16 June 2027
 
 
                    OAuth Authorization Grant Catalog
@@ -55,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 15 June 2027.
+   This Internet-Draft will expire on 16 June 2027.
 
 Copyright Notice
 
@@ -356,7 +356,9 @@ Table of Contents
    permitted inputs, or requirements change.  It MUST NOT reuse a
    revision for different rules.  Array order and explicit use of a
    default value are immaterial.  Changes to presentation strings or
-   documentation links alone do not require a new revision.
+   documentation links alone do not require a new revision.  When
+   comparing two copies of an entry, the Grant Issuer considers only the
+   members it understands.
 
    The revision lets the Grant Issuer detect changes to an entry.  An
    HTTP entity tag applies to the entire document (Section 4.6).
@@ -386,11 +388,12 @@ Table of Contents
 4.1.  Prerequisites and Discovery
 
    The servers agree outside this protocol on the relationship, eligible
-   target tenants, trusted signing keys and algorithms, and whether
-   client authentication or DPoP binding of the assertion is required.
-   For a multi-tenant Grant Issuer, the servers use the stable, issuer-
-   specific tenant value in [OpenID.Enterprise].  The account categories
-   personal and organization cannot identify a tenant.
+   target tenants, the source of signing keys, allowed algorithms, and
+   whether client authentication or DPoP binding of the assertion is
+   required.  For a multi-tenant Grant Issuer, the servers use the
+   stable, issuer-specific tenant value in [OpenID.Enterprise].  The
+   account categories personal and organization cannot identify a
+   tenant.
 
    The Resource Authorization Server MUST publish the following member
    in its Authorization Server Metadata [RFC8414].
@@ -434,7 +437,10 @@ Table of Contents
 
    The assertion identifies the relationship.  It MUST NOT include
    aud_tenant or identify a target tenant, application client, or end
-   user.
+   user.  Because the Grant Issuer states the relationship under its own
+   signature, every Resource Authorization Server receives the same
+   proof, and a multi-tenant Grant Issuer needs at most one client
+   registration at each Resource Authorization Server.
 
    For example, the following claims identify the relationship in
    Figure 1.
@@ -500,9 +506,11 @@ Table of Contents
 
    2.  Validate the assertion under Section 3 of [RFC7523] and
        Section 4.2.  Check the protected typ and verify the signature
-       with a key and algorithm trusted for the configured issuer
-       [RFC8725].  Reject expired assertions and assertions issued in
-       the future, allowing for clock skew.
+       with an algorithm allowed for the configured issuer [RFC8725] and
+       a key from the jwks_uri in its metadata [RFC8414] or provisioned
+       for the relationship.  Reject an assertion that has expired, was
+       issued in the future, or expires more than 300 seconds after iat,
+       allowing for clock skew.
 
    3.  Verify that iss and the presence and value of tenant identify a
        currently authorized relationship.  If it requires client
@@ -590,9 +598,10 @@ Table of Contents
    Before installing a view, the Grant Issuer MUST verify all of the
    following.
 
-   1.  The response has the expected media type and the document
-       conforms to Section 3.1, including the identifier uniqueness and
-       catalog reference rules.  Every entry has a valid id.
+   1.  The response has the expected media type, and the document
+       outside its entries conforms to Section 3.1, including the
+       identifier uniqueness and catalog reference rules.  Every entry
+       has a valid id.
 
    2.  The authorization_server matches the configured Resource
        Authorization Server.  The grant_issuer matches the issuer and
@@ -631,6 +640,10 @@ Table of Contents
    *  The Resource Authorization Server does not support the grant types
       needed to redeem grants described by the entry (Section 6).
 
+   A Resource Authorization Server that publishes
+   authorization_grant_profiles_supported MUST list the profile of every
+   entry it offers.
+
    The Grant Issuer MUST validate any Protected Resource Metadata it
    obtains under Section 3.3 of [RFC9728] before using the corresponding
    entry.  Whether to require retrieval for every HTTPS resource is open
@@ -660,8 +673,10 @@ Table of Contents
    *  A new tenant or entry conveys no approval.  A change to the view
       MUST NOT expand an existing approval.
 
-   *  If the tenant, catalog, or entry disappears, the Grant Issuer MUST
-      stop issuing grants that depend on it.
+   *  When the approved tenant, catalog reference, entry, or revision
+      leaves the installed view, the approval ends and the Grant Issuer
+      MUST stop issuing grants under it.  The approval does not resume
+      if that state returns.
 
    *  If the tenant references a different catalog or the entry has a
       different revision, the Grant Issuer MUST obtain approval for the
@@ -706,6 +721,26 @@ Table of Contents
    certificate whose possession the client has demonstrated.
 
 6.  Identity Assertion JWT Authorization Grant
+
+   A specification that applies the catalog to another grant profile
+   defines the following:
+
+   *  the identifier used in profile;
+
+   *  how a grant conveys its issuer, issuer tenant, target tenant, and
+      each entry input; entries for the profile omit any input it cannot
+      convey;
+
+   *  the reserved claims;
+
+   *  how a grant represents each binding method and when binding is
+      required; and
+
+   *  the metadata checks for redemption, the selection of the target
+      tenant and client identifier, and the error when no approved entry
+      permits a request.
+
+   This section defines them for ID-JAG.
 
    For the urn:ietf:params:oauth:grant-profile:id-jag profile, the Grant
    Issuer is the IdP Authorization Server in [ID-JAG].  The ID-JAG
@@ -759,10 +794,11 @@ Table of Contents
    The binding rules in Section 9.11 of [ID-JAG] apply.  For dpop, the
    sole member of cnf [RFC7800] is jkt, the thumbprint of the client's
    DPoP key [JWT-DPOP].  For mtls, it is x5t#S256, the certificate
-   thumbprint [RFC8705].  If the client presents a valid DPoP proof, the
-   IdP Authorization Server MUST bind the grant to that key or the
-   client's certificate.  If it cannot satisfy both the profile and the
-   approved binding requirements, it MUST decline issuance.
+   thumbprint [RFC8705].  When the client presents a valid DPoP proof,
+   ID-JAG requires binding the grant to that key or the client's
+   certificate (Section 9.11.1.1 of [ID-JAG]).  If the IdP Authorization
+   Server cannot satisfy both the profile and the approved binding
+   requirements, it MUST decline issuance.
 
 6.2.  Grant Types
 
@@ -821,6 +857,8 @@ Table of Contents
    prevents further disclosure but cannot recall an installed view.
    Until the Grant Issuer stops using stale configuration, clients may
    receive claims in grants the Resource Authorization Server rejects.
+   To stop issuance sooner, the Resource Authorization Server can serve
+   a view with no target tenants before ending catalog access.
 
 7.2.  Tenant Isolation
 
@@ -1164,10 +1202,13 @@ Open Questions
 
    *  Could OAuth client authentication replace the signed assertion?
       How would a shared client registration identify the issuer tenant?
+      Issue #13 (https://github.com/mcguinness/draft-mcguinness-oauth-
+      grant-catalog/issues/13)
 
    *  Should the Grant Issuer fetch Protected Resource Metadata for
       every HTTPS resource?  What if previously available metadata
-      disappears?
+      disappears?  Issue #32 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-grant-catalog/issues/32)
 
    *  When can approval survive a revision that preserves the approved
       subset, or the return of a withdrawn entry?  Issue #12
@@ -1191,6 +1232,23 @@ Open Questions
 Document History
 
    The RFC Editor is asked to remove this appendix before publication.
+
+   -02
+
+   *  Narrow the draft to ID-JAG and the OAuth retrieval protocol, with
+      one running example.  Remove the extension framework, supporting
+      metadata, rationale, and example appendices.
+
+   *  Make retrieval of Protected Resource Metadata optional (issue #32
+      (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
+      catalog/issues/32)).
+
+   *  End an approval when its tenant, catalog reference, entry, or
+      revision leaves the view; it no longer resumes when they return.
+
+   -01
+
+   *  Editorial restructuring; no normative changes.
 
    -00
 

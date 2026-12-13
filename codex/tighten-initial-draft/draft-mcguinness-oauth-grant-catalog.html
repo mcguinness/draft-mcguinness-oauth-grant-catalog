@@ -1056,7 +1056,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 15 June 2027</td>
+<td class="center">Expires 16 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1069,12 +1069,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-grant-catalog-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-12" class="published">12 December 2026</time>
+<time datetime="2026-12-13" class="published">13 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-15">15 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-16">16 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1131,7 +1131,7 @@ evaluates each grant at redemption.<a href="#section-abstract-1" class="pilcrow"
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 15 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 16 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1328,12 +1328,14 @@ Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> describ
 discover the same capabilities and have different answers to each of
 these questions. Publishing the answers in public metadata would
 disclose trust relationships (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.7" class="relref">Section 9.7</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-1-3" class="pilcrow">¶</a></p>
+<div id="overview">
 <p id="section-1-4">The OAuth Authorization Grant Catalog lets the receiving server
 provide a different answer to each enterprise. Once the servers
 establish trust and agree on which tenants participate, the issuing
 server retrieves its catalog and checks for changes. Its administrator
 chooses which entries to approve. The client continues to request and
 redeem grants as specified by <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-1-4" class="pilcrow">¶</a></p>
+</div>
 <p id="section-1-5">The catalog supplies configuration. Each server still decides whether
 to authorize a particular request. Client registration, mapping client
 and subject identifiers between servers, and establishing trust are
@@ -1603,7 +1605,8 @@ Authorization Server <span class="bcp14">MUST</span> change <code>revision</code
 permitted inputs, or requirements change. It <span class="bcp14">MUST NOT</span> reuse a revision
 for different rules. Array order and explicit use of a default value
 are immaterial. Changes to presentation strings or documentation links
-alone do not require a new revision.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+alone do not require a new revision. When comparing two copies of an
+entry, the Grant Issuer considers only the members it understands.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
 <p id="section-3.4-2">The revision lets the Grant Issuer detect changes to an entry. An
 HTTP entity tag applies to the entire document (<a href="#refresh" class="auto internal xref">Section 4.6</a>).<a href="#section-3.4-2" class="pilcrow">¶</a></p>
 </section>
@@ -1645,8 +1648,9 @@ Grant Issuer                         Resource Authorization Server
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-prerequisites-and-discovery" class="section-name selfRef">Prerequisites and Discovery</a>
         </h3>
 <p id="section-4.1-1">The servers agree outside this protocol on the relationship, eligible
-target tenants, trusted signing keys and algorithms, and whether
-client authentication or DPoP binding of the assertion is required.
+target tenants, the source of signing keys, allowed algorithms, and
+whether client authentication or DPoP binding of the assertion is
+required.
 For a multi-tenant Grant Issuer, the servers use the stable,
 issuer-specific <code>tenant</code> value in <span>[<a href="#OpenID.Enterprise" class="cite xref">OpenID.Enterprise</a>]</span>. The account
 categories <code>personal</code> and <code>organization</code> cannot identify a tenant.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
@@ -1722,7 +1726,10 @@ contains the thumbprint of the Grant Issuer's DPoP key
 </dl>
 <p id="section-4.2-4">The assertion identifies the relationship. It <span class="bcp14">MUST NOT</span> include
 <code>aud_tenant</code> or identify a target tenant, application client, or end
-user.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+user. Because the Grant Issuer states the relationship under its own
+signature, every Resource Authorization Server receives the same
+proof, and a multi-tenant Grant Issuer needs at most one client
+registration at each Resource Authorization Server.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.2-5">For example, the following claims identify the relationship in
 <a href="#fig-view" class="auto internal xref">Figure 1</a>.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.2-6">
@@ -1814,9 +1821,11 @@ validate the DPoP proof under <span><a href="https://datatracker.ietf.org/doc/ht
           <li id="section-4.4-2.2">
             <p id="section-4.4-2.2.1">Validate the assertion under <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> and
 <a href="#assertion" class="auto internal xref">Section 4.2</a>. Check the protected <code>typ</code> and verify the signature
-with a key and algorithm trusted for the configured issuer
-<span>[<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>. Reject expired assertions and assertions issued in the
-future, allowing for clock skew.<a href="#section-4.4-2.2.1" class="pilcrow">¶</a></p>
+with an algorithm allowed for the configured issuer <span>[<a href="#RFC8725" class="cite xref">RFC8725</a>]</span> and
+a key from the <code>jwks_uri</code> in its metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> or provisioned
+for the relationship. Reject an assertion that has expired, was
+issued in the future, or expires more than 300 seconds after <code>iat</code>,
+allowing for clock skew.<a href="#section-4.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-4.4-2.3">
             <p id="section-4.4-2.3.1">Verify that <code>iss</code> and the presence and value of <code>tenant</code> identify
@@ -1929,9 +1938,10 @@ tenants, catalogs, or entries exist.<a href="#section-4.7-2" class="pilcrow">¶<
 following.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.1-2">
 <li id="section-5.1-2.1">
-            <p id="section-5.1-2.1.1">The response has the expected media type and the document conforms
-to <a href="#relationship-view" class="auto internal xref">Section 3.1</a>, including the identifier uniqueness and
-catalog reference rules. Every entry has a valid <code>id</code>.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.1.1">The response has the expected media type, and the document outside
+its entries conforms to <a href="#relationship-view" class="auto internal xref">Section 3.1</a>, including the
+identifier uniqueness and catalog reference rules. Every entry has
+a valid <code>id</code>.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.2">
             <p id="section-5.1-2.2.1">The <code>authorization_server</code> matches the configured Resource
@@ -1949,11 +1959,13 @@ matches an installed revision describes the same rules
 Otherwise, it evaluates each entry separately. The Grant Issuer <span class="bcp14">MUST</span>
 skip an entry if it does not implement the profile or if the entry
 violates <a href="#entry" class="auto internal xref">Section 3.2</a> or <a href="#requirement" class="auto internal xref">Section 3.3</a>. Other entries remain usable.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<div id="extensibility">
 <p id="section-5.1-4">The Grant Issuer ignores unknown JSON members. An extension that
 restricts issuance <span class="bcp14">MUST</span> prevent implementations unaware of the
 restriction from using the entry, for example by using a distinct
 profile identifier. An unrecognized method or format cannot satisfy
 a requirement.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+</div>
 </section>
 </div>
 <div id="composition">
@@ -1980,12 +1992,17 @@ absent from that member.<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
 needed to redeem grants described by the entry (<a href="#id-jag" class="auto internal xref">Section 6</a>).<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-3">The Grant Issuer <span class="bcp14">MUST</span> validate any Protected Resource Metadata it
+<p id="section-5.2-3">A Resource Authorization Server that publishes
+<code>authorization_grant_profiles_supported</code> <span class="bcp14">MUST</span> list the profile of every
+entry it offers.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<div id="optional-metadata">
+<p id="section-5.2-4">The Grant Issuer <span class="bcp14">MUST</span> validate any Protected Resource Metadata it
 obtains under <span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> before using the corresponding
 entry. Whether to require retrieval for every HTTPS resource is open
 (<a href="#open-issues" class="auto internal xref">Appendix "Open Questions"</a>). Some public lists can be incomplete.
 For example, a scope can appear in an entry even if <code>scopes_supported</code>
-omits it. Public metadata cannot add permissions to an entry.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+omits it. Public metadata cannot add permissions to an entry.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
+</div>
 </section>
 </div>
 <div id="installation">
@@ -2013,8 +2030,10 @@ values. The following rules apply when the view changes.<a href="#section-5.3-3"
 <span class="bcp14">MUST NOT</span> expand an existing approval.<a href="#section-5.3-4.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-4.2">
-            <p id="section-5.3-4.2.1">If the tenant, catalog, or entry disappears, the Grant Issuer <span class="bcp14">MUST</span>
-stop issuing grants that depend on it.<a href="#section-5.3-4.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-4.2.1">When the approved tenant, catalog reference, entry, or revision
+leaves the installed view, the approval ends and the Grant Issuer
+<span class="bcp14">MUST</span> stop issuing grants under it. The approval does not resume if
+that state returns.<a href="#section-5.3-4.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-4.3">
             <p id="section-5.3-4.3.1">If the tenant references a different catalog or the entry has a
@@ -2023,10 +2042,12 @@ new selection before using it. A change to <code>display</code> alone with
 the same identifiers and revision leaves approval in force.<a href="#section-5.3-4.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
+<div id="example-lifecycle">
 <p id="section-5.3-5">For example, adding <code>messages.archive</code> to the entry in <a href="#fig-view" class="auto internal xref">Figure 1</a>
 changes its revision. Under these rules the administrator reviews the
 new revision even if the enterprise only uses <code>messages.read</code>. Whether
 that review is necessary is an open question (<a href="#open-issues" class="auto internal xref">Appendix "Open Questions"</a>).<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+</div>
 <p id="section-5.3-6">The Grant Issuer <span class="bcp14">SHOULD</span> refresh the view periodically and stop using
 it when the time since the last successful retrieval or confirmation
 exceeds a locally configured limit.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
@@ -2066,18 +2087,45 @@ or certificate whose possession the client has demonstrated.<a href="#section-5.
       <h2 id="name-identity-assertion-jwt-auth">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-identity-assertion-jwt-auth" class="section-name selfRef">Identity Assertion JWT Authorization Grant</a>
       </h2>
-<p id="section-6-1">For the <code>urn:ietf:params:oauth:grant-profile:id-jag</code> profile, the
+<p id="section-6-1">A specification that applies the catalog to another grant profile
+defines the following:<a href="#section-6-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6-2.1">
+          <p id="section-6-2.1.1">the identifier used in <code>profile</code>;<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-2.2">
+          <p id="section-6-2.2.1">how a grant conveys its issuer, issuer tenant, target tenant, and
+each entry input; entries for the profile omit any input it cannot
+convey;<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-2.3">
+          <p id="section-6-2.3.1">the reserved claims;<a href="#section-6-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-2.4">
+          <p id="section-6-2.4.1">how a grant represents each binding method and when binding is
+required; and<a href="#section-6-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-2.5">
+          <p id="section-6-2.5.1">the metadata checks for redemption, the selection of the target
+tenant and client identifier, and the error when no approved entry
+permits a request.<a href="#section-6-2.5.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-6-3">This section defines them for ID-JAG.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-6-4">For the <code>urn:ietf:params:oauth:grant-profile:id-jag</code> profile, the
 Grant Issuer is the IdP Authorization Server in <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. The
 ID-JAG issuance and redemption rules apply with the additional
-constraints in <a href="#processing" class="auto internal xref">Section 5</a>.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<p id="section-6-2">The IdP Authorization Server selects the issuer and target tenants
+constraints in <a href="#processing" class="auto internal xref">Section 5</a>.<a href="#section-6-4" class="pilcrow">¶</a></p>
+<div id="clients">
+<p id="section-6-5">The IdP Authorization Server selects the issuer and target tenants
 under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-6.4" class="relref">Section 6.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> and obtains the client's identifier
 at the Resource Authorization Server under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-5.1" class="relref">Section 5.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.
 If the Token Exchange request <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> omits <code>resource</code>, local
 policy must still select a single resource. If no approved entry
 permits an otherwise valid request for a known target, the IdP
 Authorization Server returns <code>access_denied</code>
-(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4.3" class="relref">Section 4.3.4.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-6-2" class="pilcrow">¶</a></p>
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4.3" class="relref">Section 4.3.4.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-6-5" class="pilcrow">¶</a></p>
+</div>
 <div id="jwt-reserved">
 <section id="section-6.1">
         <h3 id="name-mapping-an-entry-to-claims">
@@ -2155,11 +2203,11 @@ only if the entry lists it and its release is approved. This includes
 <p id="section-6.1-4">The binding rules in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11" class="relref">Section 9.11</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> apply. For <code>dpop</code>,
 the sole member of <code>cnf</code> <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> is <code>jkt</code>, the thumbprint of the
 client's DPoP key <span>[<a href="#JWT-DPOP" class="cite xref">JWT-DPOP</a>]</span>. For <code>mtls</code>, it is <code>x5t#S256</code>, the
-certificate thumbprint <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>. If the client presents a valid
-DPoP proof, the IdP Authorization Server <span class="bcp14">MUST</span> bind the grant to that
-key or the client's certificate. If it cannot satisfy both the
-profile and the approved binding requirements, it <span class="bcp14">MUST</span> decline
-issuance.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
+certificate thumbprint <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>. When the client presents a valid
+DPoP proof, ID-JAG requires binding the grant to that key or the
+client's certificate (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.1" class="relref">Section 9.11.1.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). If the IdP
+Authorization Server cannot satisfy both the profile and the approved
+binding requirements, it <span class="bcp14">MUST</span> decline issuance.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="jwt-composition">
@@ -2234,7 +2282,9 @@ the publisher updates it.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 outage from termination of the relationship. Ending catalog access
 prevents further disclosure but cannot recall an installed view.
 Until the Grant Issuer stops using stale configuration, clients may
-receive claims in grants the Resource Authorization Server rejects.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+receive claims in grants the Resource Authorization Server rejects.
+To stop issuance sooner, the Resource Authorization Server can serve a
+view with no target tenants before ending catalog access.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-tenant">
@@ -2734,11 +2784,13 @@ requests no registration for <code>authorization_grant_catalog.read</code>
 <ul class="normal">
 <li class="normal" id="appendix-A-2.1">
           <p id="appendix-A-2.1.1">Could OAuth client authentication replace the signed assertion?
-How would a shared client registration identify the issuer tenant?<a href="#appendix-A-2.1.1" class="pilcrow">¶</a></p>
+How would a shared client registration identify the issuer tenant?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/13">Issue #13</a><a href="#appendix-A-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.2">
           <p id="appendix-A-2.2.1">Should the Grant Issuer fetch Protected Resource Metadata for every
-HTTPS resource? What if previously available metadata disappears?<a href="#appendix-A-2.2.1" class="pilcrow">¶</a></p>
+HTTPS resource? What if previously available metadata disappears?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">Issue #32</a><a href="#appendix-A-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.3">
           <p id="appendix-A-2.3.1">When can approval survive a revision that preserves the approved
@@ -2768,10 +2820,32 @@ available to it (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf
 <a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
 <p id="appendix-B-1">The RFC Editor is asked to remove this appendix before publication.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<p id="appendix-B-2">-00<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+<p id="appendix-B-2">-02<a href="#appendix-B-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B-3.1">
-          <p id="appendix-B-3.1.1">Initial version.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.1.1">Narrow the draft to ID-JAG and the OAuth retrieval protocol, with
+one running example. Remove the extension framework, supporting
+metadata, rationale, and example appendices.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.2">
+          <p id="appendix-B-3.2.1">Make retrieval of Protected Resource Metadata optional
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">issue #32</a>).<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.3">
+          <p id="appendix-B-3.3.1">End an approval when its tenant, catalog reference, entry, or
+revision leaves the view; it no longer resumes when they return.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="appendix-B-4">-01<a href="#appendix-B-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B-5.1">
+          <p id="appendix-B-5.1.1">Editorial restructuring; no normative changes.<a href="#appendix-B-5.1.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="appendix-B-6">-00<a href="#appendix-B-6" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B-7.1">
+          <p id="appendix-B-7.1.1">Initial version.<a href="#appendix-B-7.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
