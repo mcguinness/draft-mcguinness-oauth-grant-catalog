@@ -499,8 +499,9 @@ only if all of the following checks succeed.
    {{assertion}}. Check the protected `typ` and verify the signature
    with an algorithm allowed for the configured issuer {{RFC8725}} and
    a key from the `jwks_uri` in its metadata {{RFC8414}} or provisioned
-   for the relationship. Reject expired assertions and assertions
-   issued in the future, allowing for clock skew.
+   for the relationship. Reject an assertion that has expired, was
+   issued in the future, or expires more than 300 seconds after `iat`,
+   allowing for clock skew.
 
 3. Verify that `iss` and the presence and value of `tenant` identify
    a currently authorized relationship. If it requires client
