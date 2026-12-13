@@ -1974,10 +1974,8 @@ a requirement.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-public-metadata" class="section-name selfRef">Public Metadata</a>
         </h3>
 <p id="section-5.2-1">The Grant Issuer checks entries against validated Authorization Server
-Metadata. For HTTPS resources, it <span class="bcp14">MAY</span> retrieve Protected Resource
-Metadata using the <code>oauth-protected-resource</code> well-known URI suffix
-(<span><a href="https://rfc-editor.org/rfc/rfc9728#section-3" class="relref">Section 3</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>). It <span class="bcp14">MUST</span> validate any such metadata it
-obtains under <span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> before using the entry.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+Metadata, not Protected Resource Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>. The catalog
+already identifies the resources offered to the relationship.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <p id="section-5.2-2">The Grant Issuer <span class="bcp14">MUST NOT</span> use an entry if any of the following holds.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-3.1">
@@ -1986,9 +1984,9 @@ obtains under <span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.3" cla
 profile.<a href="#section-5.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.2-3.2">
-            <p id="section-5.2-3.2.1">Either metadata document contains
-<code>authorization_details_types_supported</code> and the entry lists a type
-absent from that member.<a href="#section-5.2-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.2-3.2.1">The Resource Authorization Server publishes
+<code>authorization_details_types_supported</code> and omits a type that the
+entry lists.<a href="#section-5.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.2-3.3">
             <p id="section-5.2-3.3.1">The Resource Authorization Server does not support the grant types
@@ -2328,10 +2326,10 @@ this risk.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
 TLS server authentication. A revision provides no integrity guarantee.
 The Grant Issuer <span class="bcp14">SHOULD</span> limit response size after decompression and
 treat an oversized response as a failed retrieval.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
-<p id="section-7.4-2">When following a documentation link or retrieving metadata for a
-resource named in the view, the Grant Issuer <span class="bcp14">MUST NOT</span> send catalog
-credentials. It <span class="bcp14">SHOULD</span> restrict outbound destinations to prevent
-server-side request forgery (<span><a href="https://rfc-editor.org/rfc/rfc9728#section-7.7" class="relref">Section 7.7</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>).<a href="#section-7.4-2" class="pilcrow">¶</a></p>
+<p id="section-7.4-2">When following a documentation link in the view, the Grant Issuer
+<span class="bcp14">MUST NOT</span> send catalog credentials. It <span class="bcp14">SHOULD</span> restrict outbound
+destinations to prevent server-side request forgery
+(<span><a href="https://rfc-editor.org/rfc/rfc9728#section-7.7" class="relref">Section 7.7</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>).<a href="#section-7.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2787,29 +2785,23 @@ How would a shared client registration identify the issuer tenant?
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/13">Issue #13</a><a href="#appendix-A-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.2">
-          <p id="appendix-A-2.2.1">Should the Grant Issuer fetch Protected Resource Metadata for every
-HTTPS resource? Can the Grant Issuer use a previously excluded entry
-if the metadata that excluded it becomes unavailable?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">Issue #32</a><a href="#appendix-A-2.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-A-2.2.1">When can approval survive a revision that preserves the approved
+subset, or the return of a withdrawn entry?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/12">Issue #12</a><a href="#appendix-A-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.3">
-          <p id="appendix-A-2.3.1">When can approval survive a revision that preserves the approved
-subset, or the return of a withdrawn entry?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/12">Issue #12</a><a href="#appendix-A-2.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-A-2.3.1">Should the Resource Authorization Server set a maximum age for a
+view? How can it signal termination if refresh fails?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16">Issue #16</a><a href="#appendix-A-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.4">
-          <p id="appendix-A-2.4.1">Should the Resource Authorization Server set a maximum age for a
-view? How can it signal termination if refresh fails?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16">Issue #16</a><a href="#appendix-A-2.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-A-2.4.1">How should an entry mark extensions the Grant Issuer must understand?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/19">Issue #19</a><a href="#appendix-A-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.5">
-          <p id="appendix-A-2.5.1">How should an entry mark extensions the Grant Issuer must understand?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/19">Issue #19</a><a href="#appendix-A-2.5.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-A-2.6">
-          <p id="appendix-A-2.6.1">Should an authenticated client be able to discover just the grants
+          <p id="appendix-A-2.5.1">Should an authenticated client be able to discover just the grants
 available to it (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.7" class="relref">Section 9.7</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/15">Issue #15</a><a href="#appendix-A-2.6.1" class="pilcrow">¶</a></p>
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/15">Issue #15</a><a href="#appendix-A-2.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
@@ -2828,7 +2820,7 @@ one running example. Remove the extension framework, supporting
 metadata, rationale, and example appendices.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.2">
-          <p id="appendix-B-3.2.1">Make retrieval of Protected Resource Metadata optional
+          <p id="appendix-B-3.2.1">Stop checking entries against Protected Resource Metadata
 (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">issue #32</a>).<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.3">
