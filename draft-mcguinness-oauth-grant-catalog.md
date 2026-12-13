@@ -418,7 +418,10 @@ The following claims are REQUIRED except where indicated.
 
 The assertion identifies the relationship. It MUST NOT include
 `aud_tenant` or identify a target tenant, application client, or end
-user.
+user. Because the Grant Issuer states the relationship under its own
+signature, every Resource Authorization Server receives the same
+proof, and a multi-tenant Grant Issuer needs at most one client
+registration at each Resource Authorization Server.
 
 For example, the following claims identify the relationship in
 {{fig-view}}.
@@ -1033,6 +1036,7 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Could OAuth client authentication replace the signed assertion?
   How would a shared client registration identify the issuer tenant?
+  [Issue #13](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/13)
 
 * Should the Grant Issuer fetch Protected Resource Metadata for every
   HTTPS resource? What if previously available metadata disappears?
