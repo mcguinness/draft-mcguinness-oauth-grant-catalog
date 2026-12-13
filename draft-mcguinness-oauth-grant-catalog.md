@@ -588,9 +588,10 @@ tenants, catalogs, or entries exist.
 Before installing a view, the Grant Issuer MUST verify all of the
 following.
 
-1. The response has the expected media type and the document conforms
-   to {{relationship-view}}, including the identifier uniqueness and
-   catalog reference rules. Every entry has a valid `id`.
+1. The response has the expected media type, and the document outside
+   its entries conforms to {{relationship-view}}, including the
+   identifier uniqueness and catalog reference rules. Every entry has
+   a valid `id`.
 
 2. The `authorization_server` matches the configured Resource
    Authorization Server. The `grant_issuer` matches the issuer and
