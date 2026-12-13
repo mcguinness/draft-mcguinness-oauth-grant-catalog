@@ -771,11 +771,11 @@ only if the entry lists it and its release is approved. This includes
 The binding rules in {{Section 9.11 of ID-JAG}} apply. For `dpop`,
 the sole member of `cnf` {{RFC7800}} is `jkt`, the thumbprint of the
 client's DPoP key {{JWT-DPOP}}. For `mtls`, it is `x5t#S256`, the
-certificate thumbprint {{RFC8705}}. If the client presents a valid
-DPoP proof, the IdP Authorization Server MUST bind the grant to that
-key or the client's certificate. If it cannot satisfy both the
-profile and the approved binding requirements, it MUST decline
-issuance.
+certificate thumbprint {{RFC8705}}. When the client presents a valid
+DPoP proof, ID-JAG requires binding the grant to that key or the
+client's certificate ({{Section 9.11.1.1 of ID-JAG}}). If the IdP
+Authorization Server cannot satisfy both the profile and the approved
+binding requirements, it MUST decline issuance.
 
 ## Grant Types {#jwt-composition}
 
