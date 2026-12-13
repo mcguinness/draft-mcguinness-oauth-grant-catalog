@@ -1040,6 +1040,7 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Should the Grant Issuer fetch Protected Resource Metadata for every
   HTTPS resource? What if previously available metadata disappears?
+  [Issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)
 
 * When can approval survive a revision that preserves the approved
   subset, or the return of a withdrawn entry?
