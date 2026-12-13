@@ -836,6 +836,8 @@ outage from termination of the relationship. Ending catalog access
 prevents further disclosure but cannot recall an installed view.
 Until the Grant Issuer stops using stale configuration, clients may
 receive claims in grants the Resource Authorization Server rejects.
+To stop issuance sooner, the Resource Authorization Server can serve a
+view with no target tenants before ending catalog access.
 
 ## Tenant Isolation {#sec-tenant}
 
