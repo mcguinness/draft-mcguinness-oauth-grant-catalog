@@ -697,6 +697,26 @@ or certificate whose possession the client has demonstrated.
 
 # Identity Assertion JWT Authorization Grant {#id-jag}
 
+A specification that applies the catalog to another grant profile
+defines the following:
+
+* the identifier used in `profile`;
+
+* how a grant conveys its issuer, issuer tenant, target tenant, and
+  each entry input; entries for the profile omit any input it cannot
+  convey;
+
+* the reserved claims;
+
+* how a grant represents each binding method and when binding is
+  required; and
+
+* the metadata checks for redemption, the selection of the target
+  tenant and client identifier, and the error when no approved entry
+  permits a request.
+
+This section defines them for ID-JAG.
+
 For the `urn:ietf:params:oauth:grant-profile:id-jag` profile, the
 Grant Issuer is the IdP Authorization Server in {{ID-JAG}}. The
 ID-JAG issuance and redemption rules apply with the additional
