@@ -903,7 +903,12 @@ DPoP-bound ID-JAGs SHOULD list `dpop` in the applicable entries.
 ## Grant Types {#jwt-composition}
 
 The Resource Authorization Server MUST publish `grant_types_supported`
-in its metadata. An entry listing `dpop` requires
+in its metadata. If omitted, the default in {{Section 2 of RFC8414}}
+includes neither JWT grant type, so no ID-JAG entry is usable.
+
+The Grant Issuer MUST skip the entire entry if any grant type it
+requires is missing, even for an optional binding. An entry listing
+`dpop` requires
 `urn:ietf:params:oauth:grant-type:jwt-dpop`
 ({{Section 4.1 of JWT-DPOP}}). An entry permitting an unbound or
 certificate-bound grant requires
