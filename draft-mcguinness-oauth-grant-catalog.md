@@ -264,7 +264,8 @@ An entry has four required members.
 
 `resource`
 : A resource indicator {{RFC8707}}, expressed as an absolute URI
-  string without a fragment.
+  string without a fragment. Each grant covers one resource so that
+  every scope and authorization detail applies to that resource.
 
 Each of the following members is optional. If a member is absent,
 the Grant Issuer MUST omit the corresponding input from the grant.
@@ -802,11 +803,12 @@ policies on clients, subjects, consent, and claim release. The Grant
 Issuer evaluates each authorization details object in full.
 
 The grant MUST identify the Grant Issuer and its issuer tenant, if
-any, the Resource Authorization Server as its sole audience, and the
-entry's resource as its sole protected resource. It MUST convey the selected
-`tenant_id` as the target tenant if present and omit the target
-tenant otherwise. The Grant Issuer MUST bind a grant only to a key
-or certificate whose possession the client has demonstrated.
+any. It MUST have the Resource Authorization Server as its sole
+audience and the entry's resource as its sole protected resource.
+It MUST convey the selected `tenant_id` as the target tenant if
+present and omit the target tenant otherwise. The Grant Issuer MUST
+bind a grant only to a key or certificate whose possession the
+client has demonstrated.
 
 # Identity Assertion JWT Authorization Grant {#id-jag}
 
@@ -888,9 +890,9 @@ The claims in this table and `sub`, `client_id`, `jti`, `iat`, `exp`,
 `claims`. The IdP Authorization Server MUST NOT include any other
 claim unless the entry lists it and its release is approved. This
 includes `email`, `aud_sub`, `auth_time`, `acr`, and `amr`.
-{{Section 3.1 of ID-JAG}} recommends `email` or `aud_sub`, so a
-Resource Authorization Server that uses them for subject resolution
-lists them.
+{{Section 3.1 of ID-JAG}} recommends `email` or `aud_sub`. A Resource
+Authorization Server that uses either for subject resolution lists
+it so that the administrator can review its disclosure to the client.
 
 For `dpop`, the sole member of `cnf` {{RFC7800}} is `jkt`, the
 thumbprint of the client's DPoP key {{JWT-DPOP}}. For `mtls`, it is
