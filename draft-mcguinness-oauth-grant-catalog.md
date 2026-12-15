@@ -641,12 +641,9 @@ The Grant Issuer then checks each entry against {{relationship-view}},
 or malformed entry, such as one with a numeric `display`, makes only
 that entry unusable. The Grant Issuer MUST skip it for issuance.
 
-For each well-formed entry, the Grant Issuer MUST compare its rules
-with any previously validated rules in the staged or installed view
-for the same relationship, catalog, entry, and revision ({{revision}}).
-If the rules differ, it MUST reject the whole view. While an approval
-is suspended, the Grant Issuer MUST retain the previously validated
-rules for this comparison. A malformed copy cannot replace them.
+If a well-formed entry has the catalog `id`, entry `id`, and
+`revision` of an approval but different rules ({{revision}}), the
+Grant Issuer MUST reject the whole view.
 
 The Grant Issuer SHOULD tell administrators why it rejected a view
 or cannot use an entry.
@@ -726,8 +723,8 @@ require optional inputs. Local policy can limit approval to specific
 clients or subjects.
 
 The Grant Issuer records the relationship, target tenant (including
-an absent `tenant_id`), catalog `id`, entry `id`, `revision`, and
-approved values with each approval.
+an absent `tenant_id`), catalog `id`, entry `id`, `revision`, the
+entry's rules, and approved values with each approval.
 
 A view change MUST NOT create or expand an approval. The following
 rules apply to staged and installed views. Withdrawal ends even a
