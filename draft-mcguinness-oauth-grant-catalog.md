@@ -820,15 +820,16 @@ individual client.
 
 The IdP Authorization Server processes the Token Exchange request
 {{RFC8693}} under {{Section 4.3.3 of ID-JAG}}. If the request omits
-`resource`, the server MUST select one default resource under local
-policy or return `invalid_target`.
+`resource`, the IdP Authorization Server MUST select one default
+resource under local policy or return `invalid_target`, rather than
+issue an ID-JAG for no specific resource.
 
-The server applies the error rules of {{Section 4.3.4.3 of ID-JAG}}.
-Any requirement in {{Section 4.3.3 of ID-JAG}} to return
-`invalid_target` takes precedence, including when the server grants
-none of the requested resources. For an otherwise valid request
-that passes target selection but lacks an applicable approval, the
-server MUST return `access_denied`.
+A requested resource passes target selection if it is the `resource`
+of an entry in the selected tenant's catalog. If none passes, the IdP
+Authorization Server returns `invalid_target`. If one passes but no
+active approval permits the request, it MUST return `access_denied`
+({{Section 4.3.4.3 of ID-JAG}}), not the `invalid_target` that
+{{Section 4.3.3 of ID-JAG}} prescribes when no resource is granted.
 
 ## Mapping an Entry to Claims {#jwt-reserved}
 
