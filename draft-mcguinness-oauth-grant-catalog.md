@@ -400,7 +400,7 @@ Grant Issuer                         Resource Authorization Server
 
 ## Prerequisites and Discovery {#as-metadata}
 
-The servers MUST agree outside this protocol on the relationship,
+The servers agree outside this protocol on the relationship,
 the grant profiles the catalog governs, and the eligible target
 tenants. They also agree on signing key sources, allowed algorithms,
 and whether to require client authentication or DPoP binding of the
