@@ -781,6 +781,12 @@ the approval. Reverting to revision `1` still requires fresh
 approval ({{open-issues}}).
 {: #example-lifecycle}
 
+When both sets of rules can safely coexist, the Resource Authorization
+Server can publish the new rules under a new entry `id` and keep the
+old entry for an announced transition period. Administrators can
+approve the new entry before the server withdraws the old one,
+avoiding an interruption in issuance.
+
 ## Issuing a Grant {#issuing}
 
 Once the Grant Issuer installs a view, it MUST NOT issue a grant for
