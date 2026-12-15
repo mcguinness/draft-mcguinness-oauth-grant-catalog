@@ -131,7 +131,9 @@ This specification uses the terms defined in {{RFC6749}} and
 **Grant Issuer**, the application's authorization server is the
 **Resource Authorization Server**, and the assistant is the **client**.
 The Grant Issuer itself acts as an OAuth client when retrieving the
-catalog.
+catalog. The catalog is disclosed to the relationship, not to an
+application client, so retrieval is not the protected discovery of
+{{Section 9.7 of ID-JAG}}.
 
 A **tenant** is an administrative boundary within an issuer. The
 **issuer tenant** belongs to the Grant Issuer. The **target tenant**
