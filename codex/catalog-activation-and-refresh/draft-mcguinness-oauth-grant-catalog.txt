@@ -421,7 +421,7 @@ Table of Contents
 
 4.1.  Prerequisites and Discovery
 
-   The servers agree outside this protocol on the relationship, the
+   The servers MUST agree outside this protocol on the relationship, the
    grant profiles the catalog governs, and the eligible target tenants.
    They also agree on signing key sources, allowed algorithms, and
    whether to require client authentication or DPoP binding of the
@@ -837,11 +837,12 @@ Table of Contents
    issue an ID-JAG for no specific resource.
 
    A requested resource passes target selection if it is the resource of
-   an entry in the selected tenant's catalog.  If none passes, the IdP
-   Authorization Server returns invalid_target.  If one passes but no
-   active approval permits the request, it MUST return access_denied
-   (Section 4.3.4.3 of [ID-JAG]), not the invalid_target that
-   Section 4.3.3 of [ID-JAG] prescribes when no resource is granted.
+   an entry for this profile, usable or not, in the selected tenant's
+   catalog.  If none passes, the IdP Authorization Server returns
+   invalid_target.  If one passes but no active approval permits the
+   request, it MUST return access_denied (Section 4.3.4.3 of [ID-JAG]),
+   not the invalid_target that Section 4.3.3 of [ID-JAG] prescribes when
+   no resource is granted.
 
 6.1.  Mapping an Entry to Claims
 
@@ -1306,9 +1307,9 @@ Open Questions
 
    *  Should the Resource Authorization Server be able to limit the
       maximum age configured by the Grant Issuer?  How can it signal
-      termination if refresh fails?  Which error should a client receive
-      while a view has expired?  Issue #16
-      (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
+      termination if refresh fails?  Should a client receive a temporary
+      error instead of access_denied while a view has expired?  Issue
+      #16 (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
       catalog/issues/16)
 
    *  How should an entry mark extensions the Grant Issuer must

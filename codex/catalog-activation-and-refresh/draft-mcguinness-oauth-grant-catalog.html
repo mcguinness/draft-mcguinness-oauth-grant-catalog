@@ -1690,7 +1690,7 @@ Grant Issuer                         Resource Authorization Server
         <h3 id="name-prerequisites-and-discovery">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-prerequisites-and-discovery" class="section-name selfRef">Prerequisites and Discovery</a>
         </h3>
-<p id="section-4.1-1">The servers agree outside this protocol on the relationship,
+<p id="section-4.1-1">The servers <span class="bcp14">MUST</span> agree outside this protocol on the relationship,
 the grant profiles the catalog governs, and the eligible target
 tenants. They also agree on signing key sources, allowed algorithms,
 and whether to require client authentication or DPoP binding of the
@@ -2221,9 +2221,10 @@ individual client.<a href="#section-6-5" class="pilcrow">¶</a></p>
 resource under local policy or return <code>invalid_target</code>, rather than
 issue an ID-JAG for no specific resource.<a href="#section-6-6" class="pilcrow">¶</a></p>
 <p id="section-6-7">A requested resource passes target selection if it is the <code>resource</code>
-of an entry in the selected tenant's catalog. If none passes, the IdP
-Authorization Server returns <code>invalid_target</code>. If one passes but no
-active approval permits the request, it <span class="bcp14">MUST</span> return <code>access_denied</code>
+of an entry for this profile, usable or not, in the selected tenant's
+catalog. If none passes, the IdP Authorization Server returns
+<code>invalid_target</code>. If one passes but no active approval permits the
+request, it <span class="bcp14">MUST</span> return <code>access_denied</code>
 (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4.3" class="relref">Section 4.3.4.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>), not the <code>invalid_target</code> that
 <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> prescribes when no resource is granted.<a href="#section-6-7" class="pilcrow">¶</a></p>
 <div id="jwt-reserved">
@@ -2903,8 +2904,8 @@ subset, or the return of a withdrawn entry?
         <li class="normal" id="appendix-A-2.3">
           <p id="appendix-A-2.3.1">Should the Resource Authorization Server be able to limit the
 maximum age configured by the Grant Issuer? How can it signal
-termination if refresh fails? Which error should a client receive
-while a view has expired?
+termination if refresh fails? Should a client receive a temporary
+error instead of <code>access_denied</code> while a view has expired?
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16">Issue #16</a><a href="#appendix-A-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.4">
