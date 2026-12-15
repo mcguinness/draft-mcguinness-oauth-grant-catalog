@@ -111,9 +111,10 @@ disclose trust relationships ({{Section 9.7 of ID-JAG}}).
 The OAuth Authorization Grant Catalog lets the receiving server
 provide a different answer to each enterprise. Once the servers
 establish trust and agree on which tenants participate, the issuing
-server retrieves its catalog and checks for changes. Its administrator
-chooses which entries to approve. The client continues to request and
-redeem grants as specified by {{ID-JAG}}.
+server retrieves its catalog. An administrator can approve entries
+before activating catalog-based issuance. The issuing server then
+checks for changes. The client continues to request and redeem grants
+as specified by {{ID-JAG}}.
 {: #overview}
 
 The catalog supplies configuration. Each server still decides whether
@@ -320,11 +321,43 @@ values optional. Adding `"requirement": "required"` to the
 `messages.read` object would require `messages.read` even in a grant
 that includes `messages.write`.
 
-The inputs are independent. To offer write access only in conjunction
-with a `department` claim, the Resource Authorization Server publishes
-two entries. One lists only `messages.read`. The other requires both
-`messages.write` and `department`. The Grant Issuer MUST NOT combine
-permissions from different entries to construct a grant.
+Within an entry, any selection permitted for one input can accompany
+any permitted selection for each other input. The Grant Issuer MUST
+NOT combine permissions from different entries to construct a grant.
+
+Suppose the Messages API instead accepts either read or write access
+per grant and requires a `department` claim only for write access.
+The Resource Authorization Server can replace the `entries` array
+in {{fig-view}} with the following array.
+
+~~~ json
+[
+  {
+    "id": "read",
+    "revision": "1",
+    "profile": "urn:ietf:params:oauth:grant-profile:id-jag",
+    "resource": "https://api.example/messages",
+    "scope": {
+      "requirement": "required",
+      "values": [{"scope": "messages.read"}]
+    },
+    "grant_binding": {"requirement": "required", "methods": ["dpop"]}
+  },
+  {
+    "id": "write",
+    "revision": "1",
+    "profile": "urn:ietf:params:oauth:grant-profile:id-jag",
+    "resource": "https://api.example/messages",
+    "scope": {
+      "requirement": "required",
+      "values": [{"scope": "messages.write"}]
+    },
+    "claims": [{"claim": "department", "requirement": "required"}],
+    "grant_binding": {"requirement": "required", "methods": ["dpop"]}
+  }
+]
+~~~
+{: #fig-alternatives title="Alternative Entries for the Messages API"}
 
 ## Entry Revision {#revision}
 
@@ -565,9 +598,10 @@ Authorization Server and relationship.
 The server SHOULD supply a strong entity tag and support
 `If-None-Match` {{RFC9110}}. The Grant Issuer MUST use only the tag
 of the view currently installed for that endpoint and relationship.
-An HTTP 304 (Not Modified) response to that conditional request
-confirms the installed view. A new view replaces the previous one
-as described in {{installation}}.
+An HTTP 304 (Not Modified) response confirms only the view identified
+by that request. The Grant Issuer MUST NOT use it to refresh a view
+that has since replaced it. A new view replaces the previous one
+as described in {{activation}}.
 
 ## Errors {#errors}
 
@@ -588,27 +622,36 @@ catalogs, or entries exist.
 
 ## Validating a View {#validation}
 
-Before installing a view, the Grant Issuer MUST verify all of the
-following.
+The Grant Issuer MUST reject the whole view if any of the following
+checks fails.
 
 1. The response media type is `application/oauth-grant-catalog+json`,
-   ignoring parameters. The document outside its entries conforms to
-   {{relationship-view}}, including the identifier uniqueness and
-   catalog reference rules. Every entry has a valid `id`.
+   ignoring parameters. The entire document conforms to I-JSON
+   {{RFC7493}}. A duplicate JSON member name anywhere, including
+   inside an entry, invalidates the document.
 
 2. The `authorization_server` matches the configured Resource
    Authorization Server. The `grant_issuer` matches the issuer and
    issuer tenant for which the Grant Issuer requested the view,
    including the absence of `tenant` where applicable.
 
-3. For the same relationship, catalog, and entry, a revision that
-   matches an installed revision describes the same rules
-   ({{revision}}).
+3. The document outside its entries conforms to {{relationship-view}}.
+   Each entry is an object with a valid `id` unique within its catalog.
 
-If any check fails, the Grant Issuer MUST reject the whole view.
-Otherwise, it evaluates each entry separately. The Grant Issuer MUST
-skip an entry if it does not implement the profile or if the entry
-violates {{entry}} or {{requirement}}. Other entries remain usable.
+The Grant Issuer then checks each entry against {{relationship-view}},
+{{entry}}, {{requirement}}, and its profile. An unsupported profile
+or malformed entry, such as one with a numeric `display`, makes only
+that entry unusable. The Grant Issuer MUST skip it for issuance.
+
+For each well-formed entry, the Grant Issuer MUST compare its rules
+with any previously validated rules in the staged or installed view
+for the same relationship, catalog, entry, and revision ({{revision}}).
+If the rules differ, it MUST reject the whole view. While an approval
+is suspended, the Grant Issuer MUST retain the previously validated
+rules for this comparison. A malformed copy cannot replace them.
+
+The Grant Issuer SHOULD tell administrators why it rejected a view
+or cannot use an entry.
 
 The Grant Issuer ignores unknown JSON members. An extension that
 restricts issuance MUST prevent implementations unaware of the
@@ -619,9 +662,12 @@ a requirement.
 
 ## Public Metadata {#composition}
 
-The Grant Issuer checks entries against validated Authorization Server
-Metadata, not Protected Resource Metadata {{RFC9728}}. The catalog
-already identifies the resources offered to the relationship.
+The Grant Issuer MUST check entries against validated Authorization
+Server Metadata when staging or installing a view and whenever it obtains
+updated metadata, even if the catalog endpoint returns HTTP 304.
+These checks exclude Protected Resource Metadata {{RFC9728}}.
+The catalog already identifies the resources offered to the
+relationship.
 
 The Grant Issuer MUST NOT use an entry if any of the following holds.
 
@@ -644,13 +690,32 @@ An entry can include scopes omitted from `scopes_supported`.
 Public metadata cannot add permissions to an entry.
 {: #optional-metadata}
 
-## Approval and Changes {#installation}
+## Activation and Refresh {#activation}
 
-The Grant Issuer MUST install a validated view as a whole, replacing
-the previous view for that relationship. A failed request, an
-interrupted response, or an invalid view MUST NOT change the installed
-view or reset its age. A valid view with empty arrays withdraws every
-target tenant.
+Before the first installation, the Grant Issuer MAY stage a validated
+view for review and approval while continuing to use its existing
+configuration. A staged view cannot authorize issuance. Installing
+the first view activates catalog-based issuance for all agreed
+profiles in that relationship ({{issuing}}).
+
+The Grant Issuer MUST configure a finite maximum age for each
+relationship. It measures age from successful retrieval of the
+validated view or its most recent confirmation ({{refresh}}).
+Staging, approval, and installation do not reset that clock.
+The Grant Issuer MUST NOT install or issue under a view that has
+reached its maximum age.
+
+At activation the Grant Issuer MUST install the latest validated
+view as a whole and apply only matching approvals ({{installation}}).
+Thereafter, each new validated view MUST replace the installed view
+in full without waiting for approval of new entries. An empty view
+withdraws all target tenants. A failed request, interrupted response,
+or rejected view MUST NOT change the installed view or reset its age.
+
+The Grant Issuer SHOULD refresh periodically and after administrative
+changes to the relationship.
+
+## Approval and Changes {#installation}
 
 An administrator of the Grant Issuer approves all or part of an entry
 for one target tenant. Approval MUST preserve every requirement
@@ -662,40 +727,45 @@ The Grant Issuer records the relationship, target tenant (including
 an absent `tenant_id`), catalog `id`, entry `id`, `revision`, and
 approved values with each approval.
 
-* A view change MUST NOT create or expand an approval. Changing only
-  `display` leaves approval in force.
-* If the installed view no longer contains the approved combination
-  of tenant, catalog `id`, entry `id`, and `revision`, the approval
-  ends. Issuance requires fresh approval even if that combination
-  returns.
-* If that combination remains but the entry becomes unusable, the
-  approval is suspended until the entry is usable again.
+A view change MUST NOT create or expand an approval. The following
+rules apply to staged and installed views. Withdrawal ends even a
+suspended approval. Only active approvals in the installed view
+permit issuance.
 
-For example, adding `messages.archive` to the entry in {{fig-view}}
-changes its revision. Under these rules the administrator reviews the
-new revision even if the enterprise only uses `messages.read`. Whether
-that review is necessary is an open question ({{open-issues}}).
+| Event | Effect on approval |
+| --- | --- |
+| Only presentation text changes | No change |
+| The entry becomes unusable or the view expires | Suspend approval |
+| The same entry and revision are usable in a fresh view | Resume suspended approval |
+| Tenant, catalog reference, entry `id`, or `revision` is withdrawn or replaced | End approval permanently |
+{: title="Approval Changes Within a Relationship"}
+
+For example, an administrator approves `messages.read` in
+{{fig-view}}. Updated server metadata removes the DPoP grant type.
+The approval is suspended, even if the view is unchanged. Restoring
+the grant type while the view is fresh resumes the approval.
+
+Adding `messages.archive` changes the entry's revision and ends
+the approval. Reverting to revision `1` still requires fresh
+approval ({{open-issues}}).
 {: #example-lifecycle}
-
-The Grant Issuer SHOULD refresh the view periodically and stop using
-it when the time since the last successful retrieval or confirmation
-exceeds a locally configured limit.
 
 ## Issuing a Grant {#issuing}
 
 Once the Grant Issuer installs a view, it MUST NOT issue a grant for
 an agreed profile ({{as-metadata}}) in that relationship without an
 approved entry in the installed view. It MUST NOT fall back to manual
-configuration if the view is empty, exceeds its maximum age, or
+configuration if the view is empty, reaches its maximum age, or
 cannot be refreshed.
 
 The Grant Issuer selects one eligible target tenant using the request
 and local configuration. It MUST NOT infer the tenant from the issuer
 identifier's form or the number of tenants listed.
 
-The Grant Issuer MUST select exactly one usable entry approved for
-that tenant and matching the requested profile and selected resource.
-Local policy chooses among eligible entries.
+If the request names several resources, the Grant Issuer MUST
+select one of them or decline issuance. It MUST use exactly one
+usable entry with an active approval for the selected tenant, profile,
+and resource. Local policy chooses among eligible entries.
 
 Where the profile permits, the Grant Issuer MAY grant a subset of
 the requested values, omitting any outside the approval. If the
@@ -744,14 +814,21 @@ constraints in {{processing}}.
 The IdP Authorization Server selects the issuer and target tenants
 under {{Section 6.4 of ID-JAG}} and obtains the client's identifier
 at the Resource Authorization Server under {{Section 5.1 of ID-JAG}}.
-The IdP Authorization Server processes requested scopes and
-authorization details under {{Section 4.3.3 of ID-JAG}}. If the
-Token Exchange request {{RFC8693}} omits `resource`, local policy
-still selects one resource. If no usable, approved entry permits
-an otherwise valid request for a known target, the IdP Authorization
-Server MUST return `access_denied`
-({{Section 4.3.4.3 of ID-JAG}}).
+A relationship-wide entry does not establish eligibility for an
+individual client.
 {: #clients}
+
+The IdP Authorization Server processes the Token Exchange request
+{{RFC8693}} under {{Section 4.3.3 of ID-JAG}}. If the request omits
+`resource`, the server MUST select one default resource under local
+policy or return `invalid_target`.
+
+The server applies the error rules of {{Section 4.3.4.3 of ID-JAG}}.
+Any requirement in {{Section 4.3.3 of ID-JAG}} to return
+`invalid_target` takes precedence, including when the server grants
+none of the requested resources. For an otherwise valid request
+that passes target selection but lacks an applicable approval, the
+server MUST return `access_denied`.
 
 ## Mapping an Entry to Claims {#jwt-reserved}
 
@@ -784,8 +861,8 @@ When the client presents a valid DPoP proof, ID-JAG requires binding
 the grant to the proof key or the client's certificate
 ({{Section 9.11.1.1 of ID-JAG}}). An entry without `grant_binding`
 cannot satisfy that request. If no approved entry permits an
-available binding, the IdP Authorization Server returns
-`access_denied`. Resource Authorization Servers that accept
+available binding, the IdP Authorization Server declines issuance
+under {{id-jag}}. Resource Authorization Servers that accept
 DPoP-bound ID-JAGs SHOULD list `dpop` in the applicable entries.
 
 ## Grant Types {#jwt-composition}
@@ -841,6 +918,8 @@ enforce its current policy at redemption. A client can present a
 grant after the entry has changed or disappeared. A resource can
 expand the operations allowed by a scope without changing its name.
 The revision signals such a change only if the publisher updates it.
+Using a new scope value for expanded access ensures that the Grant
+Issuer must approve it before including it in a grant.
 
 A failed refresh leaves the Grant Issuer unable to distinguish an
 outage from termination of the relationship. Ending catalog access
@@ -1067,8 +1146,9 @@ The RFC Editor is asked to remove this appendix before publication.
   subset, or the return of a withdrawn entry?
   [Issue #12](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/12)
 
-* Should the Resource Authorization Server set a maximum age for a
-  view? How can it signal termination if refresh fails?
+* Should the Resource Authorization Server be able to limit the
+  maximum age configured by the Grant Issuer? How can it signal
+  termination if refresh fails?
   [Issue #16](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16)
 
 * How should an entry mark extensions the Grant Issuer must understand?
@@ -1096,8 +1176,11 @@ The RFC Editor is asked to remove this appendix before publication.
   Ignore media type parameters when validating a view.
 
 * Require approved catalog entries for the agreed profiles once a
-  view is installed. Manual configuration can no longer authorize
-  issuance for those profiles in that relationship.
+  view is installed. Allow review and approval before activation.
+  Require a local maximum age and stop issuance at expiry.
+
+* Reevaluate entries when Authorization Server Metadata changes.
+  Clarify view validation and ID-JAG error handling.
 
 * End an approval when its tenant, catalog reference, entry, or
   revision leaves the view. Restoring it requires fresh approval.
