@@ -729,7 +729,9 @@ approved values with each approval.
 
 A view change MUST NOT create or expand an approval. The following
 rules apply to staged and installed views. Withdrawal ends even a
-suspended approval. Only active approvals in the installed view
+suspended approval. A malformed entry with an approved `id` suspends
+the approval whatever its `revision`; only a well-formed entry can
+replace a revision. Only active approvals in the installed view
 permit issuance.
 
 | Event | Effect on approval |
