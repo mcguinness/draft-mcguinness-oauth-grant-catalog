@@ -660,10 +660,11 @@ a requirement.
 
 ## Public Metadata {#composition}
 
-The Grant Issuer MUST check entries against validated Authorization
-Server Metadata when staging or installing a view and whenever it obtains
-updated metadata, even if the catalog endpoint returns HTTP 304.
-These checks exclude Protected Resource Metadata {{RFC9728}}.
+On each catalog retrieval, the Grant Issuer MUST obtain current
+Authorization Server Metadata and check every entry against it, even
+if the catalog endpoint returns HTTP 304. It MUST also check entries
+against newer metadata it obtains between retrievals. These checks
+exclude Protected Resource Metadata {{RFC9728}}.
 The catalog already identifies the resources offered to the
 relationship.
 
