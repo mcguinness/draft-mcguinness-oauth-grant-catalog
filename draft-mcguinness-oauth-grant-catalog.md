@@ -829,9 +829,10 @@ resource under local policy or return `invalid_target`, rather than
 issue an ID-JAG for no specific resource.
 
 A requested resource passes target selection if it is the `resource`
-of an entry in the selected tenant's catalog. If none passes, the IdP
-Authorization Server returns `invalid_target`. If one passes but no
-active approval permits the request, it MUST return `access_denied`
+of an entry for this profile, usable or not, in the selected tenant's
+catalog. If none passes, the IdP Authorization Server returns
+`invalid_target`. If one passes but no active approval permits the
+request, it MUST return `access_denied`
 ({{Section 4.3.4.3 of ID-JAG}}), not the `invalid_target` that
 {{Section 4.3.3 of ID-JAG}} prescribes when no resource is granted.
 
