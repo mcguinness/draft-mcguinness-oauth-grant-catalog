@@ -164,7 +164,9 @@ Table of Contents
    In the example above, the identity provider is the *Grant Issuer*,
    the application's authorization server is the *Resource Authorization
    Server*, and the assistant is the *client*. The Grant Issuer itself
-   acts as an OAuth client when retrieving the catalog.
+   acts as an OAuth client when retrieving the catalog.  The catalog is
+   disclosed to the relationship, not to an application client, so
+   retrieval is not the protected discovery of Section 9.7 of [ID-JAG].
 
    A *tenant* is an administrative boundary within an issuer.  The
    *issuer tenant* belongs to the Grant Issuer.  The *target tenant*
@@ -252,8 +254,8 @@ Table of Contents
       catalog in grant_catalogs.  Its tenant_id is the target tenant
       identifier.  The Resource Authorization Server MUST include
       tenant_id unless its issuer identifier alone identifies the
-      tenant.  Each tenant_id MUST be unique and at most one object can
-      omit it.
+      tenant, which is stricter than Section 4.4.1 of [ID-JAG].  Each
+      tenant_id MUST be unique and at most one object can omit it.
 
    grant_catalogs  An array containing each referenced catalog exactly
       once and no others.  Each catalog has an id and an entries array
@@ -419,7 +421,7 @@ Table of Contents
 
 4.1.  Prerequisites and Discovery
 
-   The servers MUST agree outside this protocol on the relationship, the
+   The servers agree outside this protocol on the relationship, the
    grant profiles the catalog governs, and the eligible target tenants.
    They also agree on signing key sources, allowed algorithms, and
    whether to require client authentication or DPoP binding of the
@@ -602,11 +604,9 @@ Table of Contents
 
    The server SHOULD supply a strong entity tag and support If-None-
    Match [RFC9110].  The Grant Issuer MUST use only the tag of the view
-   currently installed for that endpoint and relationship.  An HTTP 304
-   (Not Modified) response confirms only the view identified by that
-   request.  The Grant Issuer MUST NOT use it to refresh a view that has
-   since replaced it.  A new view replaces the previous one as described
-   in Section 5.3.
+   currently staged or installed for that endpoint and relationship.  An
+   HTTP 304 (Not Modified) response confirms that view.  A new view
+   replaces the previous one as described in Section 5.3.
 
 4.7.  Errors
 
@@ -648,13 +648,9 @@ Table of Contents
    malformed entry, such as one with a numeric display, makes only that
    entry unusable.  The Grant Issuer MUST skip it for issuance.
 
-   For each well-formed entry, the Grant Issuer MUST compare its rules
-   with any previously validated rules in the staged or installed view
-   for the same relationship, catalog, entry, and revision
-   (Section 3.4).  If the rules differ, it MUST reject the whole view.
-   While an approval is suspended, the Grant Issuer MUST retain the
-   previously validated rules for this comparison.  A malformed copy
-   cannot replace them.
+   If a well-formed entry has the catalog id, entry id, and revision of
+   an approval but different rules (Section 3.4), the Grant Issuer MUST
+   reject the whole view.
 
    The Grant Issuer SHOULD tell administrators why it rejected a view or
    cannot use an entry.
@@ -667,12 +663,12 @@ Table of Contents
 
 5.2.  Public Metadata
 
-   The Grant Issuer MUST check entries against validated Authorization
-   Server Metadata when staging or installing a view and whenever it
-   obtains updated metadata, even if the catalog endpoint returns HTTP
-   304.  These checks exclude Protected Resource Metadata [RFC9728].
-   The catalog already identifies the resources offered to the
-   relationship.
+   On each catalog retrieval, the Grant Issuer MUST obtain current
+   Authorization Server Metadata and check every entry against it, even
+   if the catalog endpoint returns HTTP 304.  It MUST also check entries
+   against newer metadata it obtains between retrievals.  These checks
+   exclude Protected Resource Metadata [RFC9728].  The catalog already
+   identifies the resources offered to the relationship.
 
    The Grant Issuer MUST NOT use an entry if any of the following holds.
 
@@ -700,14 +696,16 @@ Table of Contents
    view for review and approval while continuing to use its existing
    configuration.  A staged view cannot authorize issuance.  Installing
    the first view activates catalog-based issuance for all agreed
-   profiles in that relationship (Section 5.5).
+   profiles in that relationship (Section 5.5).  Without prior
+   approvals, issuance for those profiles stops until an administrator
+   approves entries.
 
-   The Grant Issuer MUST configure a finite maximum age for each
-   relationship.  It measures age from successful retrieval of the
-   validated view or its most recent confirmation (Section 4.6).
-   Staging, approval, and installation do not reset that clock.  The
-   Grant Issuer MUST NOT install or issue under a view that has reached
-   its maximum age.
+   The Grant Issuer MUST configure a finite maximum age, such as one
+   day, for each relationship.  It measures age from successful
+   retrieval of the validated view or its most recent confirmation
+   (Section 4.6).  Staging, approval, and installation do not reset that
+   clock.  The Grant Issuer MUST NOT install or issue under a view that
+   has reached its maximum age.
 
    At activation the Grant Issuer MUST install the latest validated view
    as a whole and apply only matching approvals (Section 5.4).
@@ -729,12 +727,14 @@ Table of Contents
    or subjects.
 
    The Grant Issuer records the relationship, target tenant (including
-   an absent tenant_id), catalog id, entry id, revision, and approved
-   values with each approval.
+   an absent tenant_id), catalog id, entry id, revision, the entry's
+   rules, and approved values with each approval.
 
    A view change MUST NOT create or expand an approval.  The following
    rules apply to staged and installed views.  Withdrawal ends even a
-   suspended approval.  Only active approvals in the installed view
+   suspended approval.  A malformed entry with an approved id suspends
+   the approval whatever its revision; only a well-formed entry can
+   replace a revision.  Only active approvals in the installed view
    permit issuance.
 
        +======================================+====================+
@@ -802,7 +802,7 @@ Table of Contents
    A specification that applies the catalog to another grant profile
    defines the following:
 
-   *  the identifier used in profile;
+   *  the identifier used in profile and the typ of its grants;
 
    *  how a grant conveys its issuer, issuer tenant, target tenant, and
       each entry input; entries for the profile omit any input it cannot
@@ -832,15 +832,16 @@ Table of Contents
 
    The IdP Authorization Server processes the Token Exchange request
    [RFC8693] under Section 4.3.3 of [ID-JAG].  If the request omits
-   resource, the server MUST select one default resource under local
-   policy or return invalid_target.
+   resource, the IdP Authorization Server MUST select one default
+   resource under local policy or return invalid_target, rather than
+   issue an ID-JAG for no specific resource.
 
-   The server applies the error rules of Section 4.3.4.3 of [ID-JAG].
-   Any requirement in Section 4.3.3 of [ID-JAG] to return invalid_target
-   takes precedence, including when the server grants none of the
-   requested resources.  For an otherwise valid request that passes
-   target selection but lacks an applicable approval, the server MUST
-   return access_denied.
+   A requested resource passes target selection if it is the resource of
+   an entry in the selected tenant's catalog.  If none passes, the IdP
+   Authorization Server returns invalid_target.  If one passes but no
+   active approval permits the request, it MUST return access_denied
+   (Section 4.3.4.3 of [ID-JAG]), not the invalid_target that
+   Section 4.3.3 of [ID-JAG] prescribes when no resource is granted.
 
 6.1.  Mapping an Entry to Claims
 
@@ -877,7 +878,9 @@ Table of Contents
    act are reserved.  The entry MUST NOT list them in claims.  The IdP
    Authorization Server MUST NOT include any other claim unless the
    entry lists it and its release is approved.  This includes email,
-   aud_sub, auth_time, acr, and amr.
+   aud_sub, auth_time, acr, and amr.  Section 3.1 of [ID-JAG] recommends
+   email or aud_sub, so a Resource Authorization Server that uses them
+   for subject resolution lists them.
 
    For dpop, the sole member of cnf [RFC7800] is jkt, the thumbprint of
    the client's DPoP key [JWT-DPOP].  For mtls, it is x5t#S256, the
@@ -949,9 +952,10 @@ Table of Contents
    prevents further disclosure but cannot recall an installed view.
    Until the Grant Issuer stops using stale configuration, clients may
    receive claims in grants the Resource Authorization Server rejects.
-   To stop issuance sooner, the Resource Authorization Server can wait
-   for the Grant Issuer to install a view with no target tenants before
-   ending catalog access.
+   An outage longer than the maximum age stops issuance for the
+   relationship.  To stop issuance sooner, the Resource Authorization
+   Server can serve a view with no target tenants and end catalog access
+   after the Grant Issuer retrieves it.
 
 7.2.  Tenant Isolation
 
@@ -1302,7 +1306,8 @@ Open Questions
 
    *  Should the Resource Authorization Server be able to limit the
       maximum age configured by the Grant Issuer?  How can it signal
-      termination if refresh fails?  Issue #16
+      termination if refresh fails?  Which error should a client receive
+      while a view has expired?  Issue #16
       (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
       catalog/issues/16)
 
@@ -1330,7 +1335,9 @@ Document History
       catalog/issues/32)).
 
    *  Require agreement on eligible target tenants and governed
-      profiles.  Ignore media type parameters when validating a view.
+      profiles.
+
+   *  Ignore media type parameters when validating a view.
 
    *  Require approved catalog entries for the agreed profiles once a
       view is installed.  Allow review and approval before activation.
@@ -1338,6 +1345,9 @@ Document History
 
    *  Reevaluate entries when Authorization Server Metadata changes.
       Clarify view validation and ID-JAG error handling.
+
+   *  Return access_denied, not invalid_target, when a requested
+      resource is in the catalog but no approval permits the request.
 
    *  End an approval when its tenant, catalog reference, entry, or
       revision leaves the view.  Restoring it requires fresh approval.

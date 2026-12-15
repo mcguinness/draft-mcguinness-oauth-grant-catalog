@@ -1360,7 +1360,9 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
 <strong>Grant Issuer</strong>, the application's authorization server is the
 <strong>Resource Authorization Server</strong>, and the assistant is the <strong>client</strong>.
 The Grant Issuer itself acts as an OAuth client when retrieving the
-catalog.<a href="#section-2-2" class="pilcrow">¶</a></p>
+catalog. The catalog is disclosed to the relationship, not to an
+application client, so retrieval is not the protected discovery of
+<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.7" class="relref">Section 9.7</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <p id="section-2-3">A <strong>tenant</strong> is an administrative boundary within an issuer. The
 <strong>issuer tenant</strong> belongs to the Grant Issuer. The <strong>target tenant</strong>
 belongs to the Resource Authorization Server. A tenant identifier is a
@@ -1465,7 +1467,8 @@ derives both values from the authenticated relationship.<a href="#section-3.1-2.
 required <code>grant_catalog</code> is the string identifier of a catalog in
 <code>grant_catalogs</code>. Its <code>tenant_id</code> is the target tenant identifier.
 The Resource Authorization Server <span class="bcp14">MUST</span> include <code>tenant_id</code> unless
-its issuer identifier alone identifies the tenant. Each <code>tenant_id</code>
+its issuer identifier alone identifies the tenant, which is stricter
+than <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. Each <code>tenant_id</code>
               <span class="bcp14">MUST</span> be unique and at most one object can omit it.<a href="#section-3.1-2.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
@@ -1687,7 +1690,7 @@ Grant Issuer                         Resource Authorization Server
         <h3 id="name-prerequisites-and-discovery">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-prerequisites-and-discovery" class="section-name selfRef">Prerequisites and Discovery</a>
         </h3>
-<p id="section-4.1-1">The servers <span class="bcp14">MUST</span> agree outside this protocol on the relationship,
+<p id="section-4.1-1">The servers agree outside this protocol on the relationship,
 the grant profiles the catalog governs, and the eligible target
 tenants. They also agree on signing key sources, allowed algorithms,
 and whether to require client authentication or DPoP binding of the
@@ -1936,11 +1939,9 @@ Authorization Server and relationship.<a href="#section-4.5-4" class="pilcrow">�
         </h3>
 <p id="section-4.6-1">The server <span class="bcp14">SHOULD</span> supply a strong entity tag and support
 <code>If-None-Match</code> <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>. The Grant Issuer <span class="bcp14">MUST</span> use only the tag
-of the view currently installed for that endpoint and relationship.
-An HTTP 304 (Not Modified) response confirms only the view identified
-by that request. The Grant Issuer <span class="bcp14">MUST NOT</span> use it to refresh a view
-that has since replaced it. A new view replaces the previous one
-as described in <a href="#activation" class="auto internal xref">Section 5.3</a>.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
+of the view currently staged or installed for that endpoint and
+relationship. An HTTP 304 (Not Modified) response confirms that view.
+A new view replaces the previous one as described in <a href="#activation" class="auto internal xref">Section 5.3</a>.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="errors">
@@ -1997,12 +1998,9 @@ Each entry is an object with a valid <code>id</code> unique within its catalog.<
 <a href="#entry" class="auto internal xref">Section 3.2</a>, <a href="#requirement" class="auto internal xref">Section 3.3</a>, and its profile. An unsupported profile
 or malformed entry, such as one with a numeric <code>display</code>, makes only
 that entry unusable. The Grant Issuer <span class="bcp14">MUST</span> skip it for issuance.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
-<p id="section-5.1-4">For each well-formed entry, the Grant Issuer <span class="bcp14">MUST</span> compare its rules
-with any previously validated rules in the staged or installed view
-for the same relationship, catalog, entry, and revision (<a href="#revision" class="auto internal xref">Section 3.4</a>).
-If the rules differ, it <span class="bcp14">MUST</span> reject the whole view. While an approval
-is suspended, the Grant Issuer <span class="bcp14">MUST</span> retain the previously validated
-rules for this comparison. A malformed copy cannot replace them.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">If a well-formed entry has the catalog <code>id</code>, entry <code>id</code>, and
+<code>revision</code> of an approval but different rules (<a href="#revision" class="auto internal xref">Section 3.4</a>), the
+Grant Issuer <span class="bcp14">MUST</span> reject the whole view.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <p id="section-5.1-5">The Grant Issuer <span class="bcp14">SHOULD</span> tell administrators why it rejected a view
 or cannot use an entry.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 <div id="extensibility">
@@ -2019,10 +2017,11 @@ a requirement.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
         <h3 id="name-public-metadata">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-public-metadata" class="section-name selfRef">Public Metadata</a>
         </h3>
-<p id="section-5.2-1">The Grant Issuer <span class="bcp14">MUST</span> check entries against validated Authorization
-Server Metadata when staging or installing a view and whenever it obtains
-updated metadata, even if the catalog endpoint returns HTTP 304.
-These checks exclude Protected Resource Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>.
+<p id="section-5.2-1">On each catalog retrieval, the Grant Issuer <span class="bcp14">MUST</span> obtain current
+Authorization Server Metadata and check every entry against it, even
+if the catalog endpoint returns HTTP 304. It <span class="bcp14">MUST</span> also check entries
+against newer metadata it obtains between retrievals. These checks
+exclude Protected Resource Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>.
 The catalog already identifies the resources offered to the
 relationship.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <p id="section-5.2-2">The Grant Issuer <span class="bcp14">MUST NOT</span> use an entry if any of the following holds.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
@@ -2060,10 +2059,13 @@ Public metadata cannot add permissions to an entry.<a href="#section-5.2-5" clas
 view for review and approval while continuing to use its existing
 configuration. A staged view cannot authorize issuance. Installing
 the first view activates catalog-based issuance for all agreed
-profiles in that relationship (<a href="#issuing" class="auto internal xref">Section 5.5</a>).<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2">The Grant Issuer <span class="bcp14">MUST</span> configure a finite maximum age for each
-relationship. It measures age from successful retrieval of the
-validated view or its most recent confirmation (<a href="#refresh" class="auto internal xref">Section 4.6</a>).
+profiles in that relationship (<a href="#issuing" class="auto internal xref">Section 5.5</a>). Without prior approvals,
+issuance for those profiles stops until an administrator approves
+entries.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">The Grant Issuer <span class="bcp14">MUST</span> configure a finite maximum age, such as one
+day, for each relationship. It measures age from successful
+retrieval of the validated view or its most recent confirmation
+(<a href="#refresh" class="auto internal xref">Section 4.6</a>).
 Staging, approval, and installation do not reset that clock.
 The Grant Issuer <span class="bcp14">MUST NOT</span> install or issue under a view that has
 reached its maximum age.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
@@ -2088,11 +2090,13 @@ but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
 clients or subjects.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <p id="section-5.4-2">The Grant Issuer records the relationship, target tenant (including
-an absent <code>tenant_id</code>), catalog <code>id</code>, entry <code>id</code>, <code>revision</code>, and
-approved values with each approval.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+an absent <code>tenant_id</code>), catalog <code>id</code>, entry <code>id</code>, <code>revision</code>, the
+entry's rules, and approved values with each approval.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
 <p id="section-5.4-3">A view change <span class="bcp14">MUST NOT</span> create or expand an approval. The following
 rules apply to staged and installed views. Withdrawal ends even a
-suspended approval. Only active approvals in the installed view
+suspended approval. A malformed entry with an approved <code>id</code> suspends
+the approval whatever its <code>revision</code>; only a well-formed entry can
+replace a revision. Only active approvals in the installed view
 permit issuance.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <span id="name-approval-changes-within-a-r"></span><table class="center" id="table-1">
           <caption>
@@ -2179,7 +2183,7 @@ or certificate whose possession the client has demonstrated.<a href="#section-5.
 defines the following:<a href="#section-6-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6-2.1">
-          <p id="section-6-2.1.1">the identifier used in <code>profile</code>;<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
+          <p id="section-6-2.1.1">the identifier used in <code>profile</code> and the <code>typ</code> of its grants;<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-6-2.2">
           <p id="section-6-2.2.1">how a grant conveys its issuer, issuer tenant, target tenant, and
@@ -2213,14 +2217,15 @@ individual client.<a href="#section-6-5" class="pilcrow">¶</a></p>
 </div>
 <p id="section-6-6">The IdP Authorization Server processes the Token Exchange request
 <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. If the request omits
-<code>resource</code>, the server <span class="bcp14">MUST</span> select one default resource under local
-policy or return <code>invalid_target</code>.<a href="#section-6-6" class="pilcrow">¶</a></p>
-<p id="section-6-7">The server applies the error rules of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4.3" class="relref">Section 4.3.4.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.
-Any requirement in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> to return
-<code>invalid_target</code> takes precedence, including when the server grants
-none of the requested resources. For an otherwise valid request
-that passes target selection but lacks an applicable approval, the
-server <span class="bcp14">MUST</span> return <code>access_denied</code>.<a href="#section-6-7" class="pilcrow">¶</a></p>
+<code>resource</code>, the IdP Authorization Server <span class="bcp14">MUST</span> select one default
+resource under local policy or return <code>invalid_target</code>, rather than
+issue an ID-JAG for no specific resource.<a href="#section-6-6" class="pilcrow">¶</a></p>
+<p id="section-6-7">A requested resource passes target selection if it is the <code>resource</code>
+of an entry in the selected tenant's catalog. If none passes, the IdP
+Authorization Server returns <code>invalid_target</code>. If one passes but no
+active approval permits the request, it <span class="bcp14">MUST</span> return <code>access_denied</code>
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4.3" class="relref">Section 4.3.4.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>), not the <code>invalid_target</code> that
+<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> prescribes when no resource is granted.<a href="#section-6-7" class="pilcrow">¶</a></p>
 <div id="jwt-reserved">
 <section id="section-6.1">
         <h3 id="name-mapping-an-entry-to-claims">
@@ -2293,7 +2298,10 @@ following claims carry the catalog inputs, using the encodings in
 <code>nbf</code>, and <code>act</code> are reserved. The entry <span class="bcp14">MUST NOT</span> list them in
 <code>claims</code>. The IdP Authorization Server <span class="bcp14">MUST NOT</span> include any other
 claim unless the entry lists it and its release is approved. This
-includes <code>email</code>, <code>aud_sub</code>, <code>auth_time</code>, <code>acr</code>, and <code>amr</code>.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+includes <code>email</code>, <code>aud_sub</code>, <code>auth_time</code>, <code>acr</code>, and <code>amr</code>.
+<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-3.1" class="relref">Section 3.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> recommends <code>email</code> or <code>aud_sub</code>, so a
+Resource Authorization Server that uses them for subject resolution
+lists them.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
 <p id="section-6.1-4">For <code>dpop</code>, the sole member of <code>cnf</code> <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> is <code>jkt</code>, the
 thumbprint of the client's DPoP key <span>[<a href="#JWT-DPOP" class="cite xref">JWT-DPOP</a>]</span>. For <code>mtls</code>, it is
 <code>x5t#S256</code>, the certificate thumbprint <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
@@ -2381,9 +2389,10 @@ outage from termination of the relationship. Ending catalog access
 prevents further disclosure but cannot recall an installed view.
 Until the Grant Issuer stops using stale configuration, clients may
 receive claims in grants the Resource Authorization Server rejects.
-To stop issuance sooner, the Resource Authorization Server can wait
-for the Grant Issuer to install a view with no target tenants before
-ending catalog access.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+An outage longer than the maximum age stops issuance for the
+relationship. To stop issuance sooner, the Resource Authorization
+Server can serve a view with no target tenants and end catalog access
+after the Grant Issuer retrieves it.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-tenant">
@@ -2894,7 +2903,8 @@ subset, or the return of a withdrawn entry?
         <li class="normal" id="appendix-A-2.3">
           <p id="appendix-A-2.3.1">Should the Resource Authorization Server be able to limit the
 maximum age configured by the Grant Issuer? How can it signal
-termination if refresh fails?
+termination if refresh fails? Which error should a client receive
+while a view has expired?
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16">Issue #16</a><a href="#appendix-A-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-2.4">
@@ -2927,21 +2937,27 @@ metadata, rationale, and example appendices.<a href="#appendix-B-3.1.1" class="p
 (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">issue #32</a>).<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.3">
-          <p id="appendix-B-3.3.1">Require agreement on eligible target tenants and governed profiles.
-Ignore media type parameters when validating a view.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.3.1">Require agreement on eligible target tenants and governed profiles.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.4">
-          <p id="appendix-B-3.4.1">Require approved catalog entries for the agreed profiles once a
-view is installed. Allow review and approval before activation.
-Require a local maximum age and stop issuance at expiry.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.4.1">Ignore media type parameters when validating a view.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.5">
-          <p id="appendix-B-3.5.1">Reevaluate entries when Authorization Server Metadata changes.
-Clarify view validation and ID-JAG error handling.<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.5.1">Require approved catalog entries for the agreed profiles once a
+view is installed. Allow review and approval before activation.
+Require a local maximum age and stop issuance at expiry.<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.6">
-          <p id="appendix-B-3.6.1">End an approval when its tenant, catalog reference, entry, or
-revision leaves the view. Restoring it requires fresh approval.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.6.1">Reevaluate entries when Authorization Server Metadata changes.
+Clarify view validation and ID-JAG error handling.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.7">
+          <p id="appendix-B-3.7.1">Return <code>access_denied</code>, not <code>invalid_target</code>, when a requested
+resource is in the catalog but no approval permits the request.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.8">
+          <p id="appendix-B-3.8.1">End an approval when its tenant, catalog reference, entry, or
+revision leaves the view. Restoring it requires fresh approval.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-B-4">-01<a href="#appendix-B-4" class="pilcrow">¶</a></p>
