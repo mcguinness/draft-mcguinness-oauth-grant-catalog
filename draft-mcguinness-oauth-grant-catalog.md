@@ -793,7 +793,7 @@ or certificate whose possession the client has demonstrated.
 A specification that applies the catalog to another grant profile
 defines the following:
 
-* the identifier used in `profile`;
+* the identifier used in `profile` and the `typ` of its grants;
 
 * how a grant conveys its issuer, issuer tenant, target tenant, and
   each entry input; entries for the profile omit any input it cannot
