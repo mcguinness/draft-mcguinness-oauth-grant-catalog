@@ -728,11 +728,12 @@ when the servers explicitly remove that profile from their agreement
 ({{as-metadata}}). Only then may the Grant Issuer resume manual
 configuration for that profile in the relationship.
 
-The Grant Issuer MUST configure a finite maximum age, such as one
-day, for each relationship. It measures age from successful
-retrieval of the validated view or its most recent confirmation
-({{refresh}}).
-Staging, approval, and installation do not reset that clock.
+The Grant Issuer MUST configure a finite maximum age for each
+relationship. It SHOULD choose an age no longer than the delay it
+can tolerate in enforcing a withdrawal during an outage. Age runs
+from successful retrieval of the validated view or its most recent
+confirmation ({{refresh}}). Staging, approval, and installation do
+not reset that clock.
 
 A view expires when it reaches its maximum age. The Grant Issuer
 MUST NOT install an expired view or issue grants under it. An
