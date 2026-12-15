@@ -1227,10 +1227,15 @@ The RFC Editor is asked to remove this appendix before publication.
   Require a local maximum age and stop issuance at expiry.
 
 * Check current Authorization Server Metadata on every retrieval,
-  including HTTP 304. Discard superseded responses.
+  including HTTP 304, and recheck entries when metadata changes.
+  Discard superseded responses.
 
-* Distinguish denial of access to the Resource Authorization Server
-  (`access_denied`) from failure to grant a resource (`invalid_target`).
+* Change the error from `access_denied` to `invalid_target` when an
+  authorized client and end user cannot obtain a grant for any
+  requested resource.
+
+* Limit revision conflict checks to active and suspended approvals
+  in the same relationship.
 
 * Require fresh approval after withdrawal of a tenant, catalog
   reference, or entry, or a revision change in a well-formed entry.
