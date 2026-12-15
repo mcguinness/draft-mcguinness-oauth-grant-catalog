@@ -966,6 +966,11 @@ Server updates it.
 Using a new scope value for expanded access ensures that the Grant
 Issuer must approve it before including it in a grant.
 
+Even a change that appears to narrow an entry requires fresh
+approval when its revision changes. A Grant Issuer that incorrectly
+classifies the change as a restriction could expand access beyond
+what the administrator approved.
+
 A failed refresh leaves the Grant Issuer unable to distinguish an
 outage from termination of the relationship. Ending catalog access
 prevents further disclosure but cannot recall an installed view.
