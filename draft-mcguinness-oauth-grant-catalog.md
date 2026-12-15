@@ -615,8 +615,8 @@ The server SHOULD supply a strong entity tag and support
 `If-None-Match` {{RFC9110}}. The Grant Issuer MUST use only the tag
 of the view currently staged or installed for that endpoint and
 relationship. An HTTP 304 (Not Modified) response confirms that view
-only if the tag still matches and the metadata checks succeed
-({{composition}}). The Grant Issuer MUST discard a response if a
+only if the tag still matches and the Grant Issuer obtains current
+metadata ({{composition}}). The Grant Issuer MUST discard a response if a
 retrieval started later for the same relationship has already
 succeeded ({{activation}}).
 
@@ -690,7 +690,9 @@ Metadata {{RFC9728}}.
 The catalog already identifies the resources offered to the
 relationship.
 
-The Grant Issuer MUST NOT use an entry if any of the following holds.
+The following conditions make individual entries unusable without
+invalidating the retrieval. The Grant Issuer MUST NOT use an entry
+if any of them holds.
 
 * The Resource Authorization Server publishes
   `authorization_grant_profiles_supported` and omits the entry's
