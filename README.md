@@ -1,4 +1,4 @@
-<!-- regenerate: on (set to off if you edit this file) -->
+<!-- regenerate: off (set to on to regenerate this file) -->
 
 # OAuth Authorization Grant Catalog
 
@@ -7,6 +7,7 @@ This is the working area for the individual Internet-Draft, "OAuth Authorization
 * [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-grant-catalog/#go.draft-mcguinness-oauth-grant-catalog.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-grant-catalog)
 * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-grant-catalog)
+* [Design rationale](DESIGN.md)
 * [Compare Editor's Copy to Individual Draft](https://mcguinness.github.io/draft-mcguinness-oauth-grant-catalog/#go.draft-mcguinness-oauth-grant-catalog.diff)
 
 
