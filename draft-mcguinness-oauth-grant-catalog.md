@@ -634,9 +634,10 @@ or a failure to meet the assertion binding requirement yields
 `invalid_grant`.
 
 The catalog endpoint uses {{Section 3 of RFC6750}} and {{RFC9449}}.
-It returns HTTP 401 with `invalid_token` when the relationship has
-ended. Error responses MUST NOT reveal whether other issuers, tenants,
-catalogs, or entries exist.
+An HTTP 401 response with `invalid_token` can indicate an expired
+token. The Grant Issuer treats it as a failed retrieval
+({{activation}}). Error responses MUST NOT reveal whether other
+issuers, tenants, catalogs, or entries exist.
 
 # Using a Catalog {#processing}
 
