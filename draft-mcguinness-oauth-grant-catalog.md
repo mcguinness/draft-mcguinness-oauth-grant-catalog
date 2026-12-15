@@ -55,6 +55,7 @@ normative:
   RFC9449:
   RFC9493:
   RFC9700:
+  RFC9728:
   RFC10070:
   OpenID.Enterprise:
     title: "OpenID Connect Enterprise Extensions 1.0 - draft 01"
@@ -71,7 +72,6 @@ normative:
 informative:
   RFC6838:
   RFC6839:
-  RFC9728:
 
 --- abstract
 
@@ -264,7 +264,10 @@ An entry has four required members.
 
 `resource`
 : A resource indicator {{RFC8707}}, expressed as an absolute URI
-  string without a fragment. Each grant covers one resource so that
+  string without a fragment. If the protected resource publishes
+  Protected Resource Metadata {{RFC9728}}, the Resource Authorization
+  Server MUST use its exact `resource` value in the entry.
+  Each grant covers one resource so that
   every scope and authorization detail applies to that resource.
 
 Each of the following members is optional. If a member is absent,
@@ -689,10 +692,9 @@ the retrieval fails and the Grant Issuer MUST NOT reset the view's
 age ({{activation}}).
 
 The Grant Issuer MUST also check entries against newer metadata it
-obtains between retrievals. These checks exclude Protected Resource
-Metadata {{RFC9728}}.
-The catalog already identifies the resources offered to the
-relationship.
+obtains between retrievals. The Grant Issuer relies on the catalog
+for resource identifiers ({{entry}}). These checks require no
+retrieval of Protected Resource Metadata.
 
 The following conditions make individual entries unusable without
 invalidating the retrieval. The Grant Issuer MUST NOT use an entry
@@ -1265,8 +1267,10 @@ The RFC Editor is asked to remove this appendix before publication.
   one running example. Remove the extension framework, supporting
   metadata, rationale, and example appendices.
 
-* Drop Protected Resource Metadata checks
+* Drop Grant Issuer checks of Protected Resource Metadata
   ([issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
+  Require the Resource Authorization Server to use the resource
+  identifier published there when available.
 
 * Restrict catalog use to agreed tenants and profiles. Require a
   change to that agreement before reverting to manual configuration.
