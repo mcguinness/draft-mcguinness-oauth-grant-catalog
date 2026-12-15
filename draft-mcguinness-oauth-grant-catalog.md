@@ -224,7 +224,8 @@ normalization ({{Section 6.2.1 of RFC3986}}).
   required `grant_catalog` is the string identifier of a catalog in
   `grant_catalogs`. Its `tenant_id` is the target tenant identifier.
   The Resource Authorization Server MUST include `tenant_id` unless
-  its issuer identifier alone identifies the tenant. Each `tenant_id`
+  its issuer identifier alone identifies the tenant, which is stricter
+  than {{Section 4.4.1 of ID-JAG}}. Each `tenant_id`
   MUST be unique and at most one object can omit it.
 
 `grant_catalogs`
@@ -856,6 +857,9 @@ The claims in this table and `sub`, `client_id`, `jti`, `iat`, `exp`,
 `claims`. The IdP Authorization Server MUST NOT include any other
 claim unless the entry lists it and its release is approved. This
 includes `email`, `aud_sub`, `auth_time`, `acr`, and `amr`.
+{{Section 3.1 of ID-JAG}} recommends `email` or `aud_sub`, so a
+Resource Authorization Server that uses them for subject resolution
+lists them.
 
 For `dpop`, the sole member of `cnf` {{RFC7800}} is `jkt`, the
 thumbprint of the client's DPoP key {{JWT-DPOP}}. For `mtls`, it is
