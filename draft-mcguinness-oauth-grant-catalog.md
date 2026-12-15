@@ -863,11 +863,15 @@ The IdP Authorization Server processes the Token Exchange request
 {{RFC8693}} under {{Section 4.3.3 of ID-JAG}}. If the subject token
 is valid but the client or end user lacks authorization to obtain an
 ID-JAG for the target Resource Authorization Server, it returns
-`access_denied` ({{Section 4.3.4.3 of ID-JAG}}).
+`access_denied` ({{Section 4.3.4.3 of ID-JAG}}). This includes the
+case where the selected target tenant has active ID-JAG approvals
+but every such approval excludes the client ({{installation}}).
+The IdP checks this before considering individual resources.
 
 For an authorized client and end user, the IdP Authorization Server
 MUST return `invalid_target` if it cannot grant any requested resource
-under {{issuing}}, even if the catalog lists it. If the request omits
+under {{issuing}}, including when no active approval covers any
+requested resource. If the request omits
 `resource`, it MUST select one default resource it can grant under
 local policy and {{issuing}} or return `invalid_target`.
 
@@ -1221,9 +1225,6 @@ The RFC Editor is asked to remove this appendix before publication.
   subset, or the return of a withdrawn entry?
   [Issue #12](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/12)
 
-* Should a missing approval for a listed resource yield
-  `access_denied`? Would that disclose catalog membership to clients?
-
 * Should the Resource Authorization Server be able to limit the
   maximum age or signal termination when refresh fails? Should an
   expired view cause a temporary error?
@@ -1264,7 +1265,8 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Change the error from `access_denied` to `invalid_target` when an
   authorized client and end user cannot obtain a grant for any
-  requested resource.
+  requested resource. Retain `access_denied` when all active ID-JAG
+  approvals for the selected tenant exclude the client.
 
 * Limit revision conflict checks to active and suspended approvals
   in the same relationship.
