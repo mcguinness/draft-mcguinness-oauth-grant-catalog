@@ -695,11 +695,14 @@ Before the first installation, the Grant Issuer MAY stage a validated
 view for review and approval while continuing to use its existing
 configuration. A staged view cannot authorize issuance. Installing
 the first view activates catalog-based issuance for all agreed
-profiles in that relationship ({{issuing}}).
+profiles in that relationship ({{issuing}}). Without prior approvals,
+issuance for those profiles stops until an administrator approves
+entries.
 
-The Grant Issuer MUST configure a finite maximum age for each
-relationship. It measures age from successful retrieval of the
-validated view or its most recent confirmation ({{refresh}}).
+The Grant Issuer MUST configure a finite maximum age, such as one
+day, for each relationship. It measures age from successful
+retrieval of the validated view or its most recent confirmation
+({{refresh}}).
 Staging, approval, and installation do not reset that clock.
 The Grant Issuer MUST NOT install or issue under a view that has
 reached its maximum age.
@@ -928,9 +931,10 @@ outage from termination of the relationship. Ending catalog access
 prevents further disclosure but cannot recall an installed view.
 Until the Grant Issuer stops using stale configuration, clients may
 receive claims in grants the Resource Authorization Server rejects.
-To stop issuance sooner, the Resource Authorization Server can wait
-for the Grant Issuer to install a view with no target tenants before
-ending catalog access.
+An outage longer than the maximum age stops issuance for the
+relationship. To stop issuance sooner, the Resource Authorization
+Server can serve a view with no target tenants and end catalog access
+after the Grant Issuer retrieves it.
 
 ## Tenant Isolation {#sec-tenant}
 
