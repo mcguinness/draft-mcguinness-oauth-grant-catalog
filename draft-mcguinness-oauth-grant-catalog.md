@@ -1158,8 +1158,8 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Should the Resource Authorization Server be able to limit the
   maximum age configured by the Grant Issuer? How can it signal
-  termination if refresh fails? Which error should a client receive
-  while a view has expired?
+  termination if refresh fails? Should a client receive a temporary
+  error instead of `access_denied` while a view has expired?
   [Issue #16](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16)
 
 * How should an entry mark extensions the Grant Issuer must understand?
