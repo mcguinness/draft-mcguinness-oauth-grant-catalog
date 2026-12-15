@@ -110,7 +110,7 @@ disclose trust relationships ({{Section 9.7 of ID-JAG}}).
 
 The OAuth Authorization Grant Catalog lets the receiving server
 provide a different answer to each enterprise. Once the servers
-establish trust and agree on which tenants participate, the issuing
+establish trust and agree on participating tenants and profiles, the issuing
 server retrieves its catalog. An administrator can approve entries
 before activating catalog-based issuance. The issuing server then
 checks for changes. The client requests and redeems grants under
@@ -747,7 +747,12 @@ changes to the relationship.
 ## Approval and Changes {#installation}
 
 An administrator of the Grant Issuer approves all or part of an entry
-for one target tenant. Approval MUST preserve every requirement
+for one target tenant. The Grant Issuer MUST restrict approval and
+catalog-based issuance to the tenants and profiles agreed under
+{{as-metadata}}. Listing a tenant or profile cannot establish that
+agreement.
+
+Approval MUST preserve every requirement
 but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
 clients or subjects.
