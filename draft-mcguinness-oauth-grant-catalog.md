@@ -407,9 +407,9 @@ Grant Issuer                         Resource Authorization Server
 
 The servers MUST agree outside this protocol on the relationship,
 the grant profiles the catalog governs, and the eligible target
-tenants. They also agree on signing key sources, allowed algorithms,
-and whether to require client authentication or DPoP binding of the
-assertion.
+tenants. They also agree on signing key sources and allowed algorithms.
+For catalog access, the servers MUST require client authentication,
+DPoP binding of the signed assertion, or both ({{sec-cross-jwt}}).
 
 For a multi-tenant Grant Issuer, the servers use the stable,
 issuer-specific `tenant` value in {{OpenID.Enterprise}}. The account
@@ -502,12 +502,14 @@ parameters.
 `scope`
 : The single scope value `authorization_grant_catalog.read`.
 
-For example, the following request uses an unbound assertion. Line
-breaks in the body are for display and the assertion is abbreviated.
+This example uses client authentication and an unbound assertion.
+Line breaks in the body are for display and the assertion is
+abbreviated.
 
 ~~~ http-message
 POST /oauth2/token HTTP/1.1
 Host: ras.example
+Authorization: Basic Y2F0YWxvZy1jbGllbnQ6ZXhhbXBsZQ==
 Content-Type: application/x-www-form-urlencoded
 
 grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer
@@ -520,8 +522,8 @@ When the relationship requires client authentication, the Grant Issuer
 MUST also authenticate using its registered method. A JWT client
 assertion MUST have the Resource Authorization Server's issuer
 identifier as its sole audience {{RFC10070}}. When the relationship
-does not require client authentication, the Grant Issuer omits
-`client_id`.
+does not require client authentication, the Grant Issuer MUST use
+a DPoP-bound assertion and omit `client_id`.
 
 For a DPoP-bound assertion, the Grant Issuer MUST verify that
 `grant_types_supported` lists the DPoP grant type and include the
@@ -546,9 +548,10 @@ only if all of the following checks succeed.
    `iat` by more than 300 seconds, without a skew allowance.
 
 3. Verify that `iss` and the presence and value of `tenant` identify
-   a currently authorized relationship. If it requires client
-   authentication, authenticate the client and verify that the
-   relationship authorizes that client to act for the issuer.
+   a currently authorized relationship. For an unbound assertion or
+   whenever the relationship requires client authentication,
+   authenticate the client and verify that the relationship
+   authorizes that client to act for the issuer.
 
 4. For the DPoP grant type, verify that `cnf.jkt` matches the
    thumbprint of the key used for the proof. For the bearer grant
@@ -1033,11 +1036,10 @@ apply mutually exclusive validation rules for these JWTs and ID-JAGs
 ({{Section 3.12 of RFC8725}}). The Grant Issuer SHOULD use a separate
 key for client assertions.
 
-Without client authentication or assertion binding, whoever presents
-a stolen assertion first can obtain a catalog access token. Replay
-detection and binding the resulting token do not prevent that first
-use. Requiring client authentication or a DPoP-bound assertion limits
-this risk.
+Replay detection cannot prevent the first use of a stolen assertion.
+Requiring client authentication or a DPoP-bound assertion ensures
+that possession of the assertion alone is insufficient to obtain a
+catalog access token.
 
 ## Response Integrity and External References {#sec-external}
 
@@ -1264,6 +1266,9 @@ The RFC Editor is asked to remove this appendix before publication.
   change to that agreement before reverting to manual configuration.
 
 * Ignore media type parameters when validating a view.
+
+* Require client authentication, a DPoP-bound assertion, or both
+  when requesting a catalog access token.
 
 * Require approved catalog entries for the agreed profiles once a
   view is installed. Allow review and approval before activation.
