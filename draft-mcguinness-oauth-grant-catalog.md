@@ -597,11 +597,9 @@ Authorization Server and relationship.
 
 The server SHOULD supply a strong entity tag and support
 `If-None-Match` {{RFC9110}}. The Grant Issuer MUST use only the tag
-of the view currently installed for that endpoint and relationship.
-An HTTP 304 (Not Modified) response confirms only the view identified
-by that request. The Grant Issuer MUST NOT use it to refresh a view
-that has since replaced it. A new view replaces the previous one
-as described in {{activation}}.
+of the view currently staged or installed for that endpoint and
+relationship. An HTTP 304 (Not Modified) response confirms that view.
+A new view replaces the previous one as described in {{activation}}.
 
 ## Errors {#errors}
 
