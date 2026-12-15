@@ -425,8 +425,8 @@ in its Authorization Server Metadata {{RFC8414}}.
 The Grant Issuer MUST validate the metadata against the configured
 Resource Authorization Server issuer identifier
 ({{Section 3.3 of RFC8414}}) before using its `token_endpoint` or
-`authorization_grant_catalog_endpoint`. Both endpoints are required
-for this exchange.
+`authorization_grant_catalog_endpoint`. The Grant Issuer MUST NOT
+use this protocol if either endpoint is absent from the metadata.
 
 ## Catalog Access Assertion {#assertion}
 
