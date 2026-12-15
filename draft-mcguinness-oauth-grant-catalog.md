@@ -654,7 +654,7 @@ matches an approval for the same relationship, catalog `id`, entry
 The Grant Issuer SHOULD tell administrators why it rejected a view
 or cannot use an entry.
 
-The Grant Issuer ignores unknown JSON members. An extension that
+The Grant Issuer MUST ignore unknown JSON members. An extension that
 restricts issuance MUST prevent implementations unaware of the
 restriction from using the entry, for example by using a distinct
 profile identifier. An unrecognized method or format cannot satisfy
