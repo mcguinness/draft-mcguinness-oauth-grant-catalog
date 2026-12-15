@@ -650,8 +650,9 @@ or malformed entry, such as one with a numeric `display`, makes only
 that entry unusable. The Grant Issuer MUST skip it for issuance.
 
 The Grant Issuer MUST reject the whole view if a well-formed entry
-matches an approval for the same relationship, catalog `id`, entry
-`id`, and `revision` but has different rules ({{revision}}).
+matches an active or suspended approval for the same relationship,
+catalog `id`, entry `id`, and `revision` but has different rules
+({{revision}}).
 
 The Grant Issuer SHOULD tell administrators why it rejected a view
 or cannot use an entry.
