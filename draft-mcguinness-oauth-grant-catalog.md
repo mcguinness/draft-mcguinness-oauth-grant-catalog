@@ -113,8 +113,8 @@ provide a different answer to each enterprise. Once the servers
 establish trust and agree on which tenants participate, the issuing
 server retrieves its catalog. An administrator can approve entries
 before activating catalog-based issuance. The issuing server then
-checks for changes. The client continues to request and redeem grants
-as specified by {{ID-JAG}}.
+checks for changes. The client requests and redeems grants under
+{{ID-JAG}} with the additional constraints in {{id-jag}}.
 {: #overview}
 
 The catalog supplies configuration. Each server still decides whether
@@ -226,9 +226,10 @@ member's type even when the member is optional ({{validation}}).
   required `grant_catalog` is the string identifier of a catalog in
   `grant_catalogs`. Its `tenant_id` is the target tenant identifier.
   The Resource Authorization Server MUST include `tenant_id` unless
-  its issuer identifier alone identifies the tenant, which is stricter
-  than {{Section 4.4.1 of ID-JAG}}. Each `tenant_id`
-  MUST be unique and at most one object can omit it.
+  the server's issuer identifier alone identifies the tenant. This
+  is stricter than {{Section 4.4.1 of ID-JAG}}. Each `tenant_id` MUST
+  be unique. The array MUST NOT contain more than one tenant object
+  without `tenant_id`.
 
 `grant_catalogs`
 : An array containing each referenced catalog exactly once and no
@@ -366,9 +367,10 @@ in {{fig-view}} with the following array.
 
 ## Entry Revision {#revision}
 
-For a given relationship, catalog `id`, and entry `id`, the Resource
-Authorization Server MUST change `revision` when the profile, resource,
-permitted inputs, or requirements change. It MUST NOT reuse a revision
+An entry's rules comprise its profile, resource, permitted inputs,
+and requirements. For a given relationship, catalog `id`, and entry
+`id`, the Resource Authorization Server MUST change `revision` when
+the rules change. It MUST NOT reuse a revision
 for different rules. Array order and explicit use of a default value
 are immaterial. Changes to presentation strings or documentation links
 alone do not require a new revision. When comparing two copies of an
@@ -565,9 +567,10 @@ the lifetime to a few minutes and MUST NOT issue a refresh token.
 For a DPoP-bound assertion, it MUST bind the token to the same key
 and return `DPoP` as the `token_type` ({{Section 6 of JWT-DPOP}}).
 
-The server MUST NOT issue a token for this resource or scope through
-any other grant exchange. It MUST NOT accept a catalog access
-assertion as a client assertion or as an application grant.
+The server MUST NOT issue a token for this resource or scope except
+in response to a request under {{token-request}}. It MUST NOT accept
+a catalog access assertion for client authentication or as a grant
+for any other resource or scope.
 
 ## Catalog Request and Response {#view-document}
 
@@ -774,14 +777,14 @@ approval ({{open-issues}}).
 
 Once the Grant Issuer installs a view, it MUST NOT issue a grant for
 an agreed profile ({{as-metadata}}) in that relationship without an
-approved entry in the installed view. It MUST NOT fall back to manual
-configuration if the view is empty, has expired, or
-cannot be refreshed.
+active approval for an entry in the installed view. It MUST NOT
+fall back to manual configuration if the view is empty, has expired,
+or cannot be refreshed.
 
 The Grant Issuer uses the request and local configuration to select
 one eligible target tenant from the installed view. It MUST NOT
-infer the tenant from the issuer
-identifier's form or the number of tenants listed.
+infer the tenant from the issuer identifier's form or the number
+of tenants listed.
 
 If the request names several resources, the Grant Issuer MUST
 select one of them or decline issuance. It MUST use exactly one
@@ -798,9 +801,9 @@ The grant MUST satisfy the profile, entry, approval, and local
 policies on clients, subjects, consent, and claim release. The Grant
 Issuer evaluates each authorization details object in full.
 
-The grant MUST identify the issuing relationship, the Resource
-Authorization Server as its sole audience, and the entry's resource
-as its sole protected resource. It MUST convey the selected
+The grant MUST identify the Grant Issuer and its issuer tenant, if
+any, the Resource Authorization Server as its sole audience, and the
+entry's resource as its sole protected resource. It MUST convey the selected
 `tenant_id` as the target tenant if present and omit the target
 tenant otherwise. The Grant Issuer MUST bind a grant only to a key
 or certificate whose possession the client has demonstrated.
@@ -958,7 +961,8 @@ The Resource Authorization Server MUST validate each grant and
 enforce its current policy at redemption. A client can present a
 grant after the entry has changed or disappeared. A resource can
 expand the operations allowed by a scope without changing its name.
-The revision signals such a change only if the publisher updates it.
+The revision signals such a change only if the Resource Authorization
+Server updates it.
 Using a new scope value for expanded access ensures that the Grant
 Issuer must approve it before including it in a grant.
 
