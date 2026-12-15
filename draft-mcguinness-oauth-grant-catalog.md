@@ -110,8 +110,8 @@ disclose trust relationships ({{Section 9.7 of ID-JAG}}).
 
 The OAuth Authorization Grant Catalog lets the receiving server
 provide a different answer to each enterprise. Once the servers
-establish trust and agree on participating tenants and profiles, the issuing
-server retrieves its catalog. An administrator can approve entries
+establish trust and agree on tenants and profiles, the issuing server
+retrieves its catalog. An administrator can approve entries
 before activating catalog-based issuance. The issuing server then
 checks for changes. The client requests and redeems grants under
 {{ID-JAG}} with the additional constraints in {{id-jag}}.
@@ -267,8 +267,8 @@ An entry has four required members.
   string without a fragment. If the protected resource publishes
   Protected Resource Metadata {{RFC9728}}, the Resource Authorization
   Server MUST use its exact `resource` value in the entry.
-  Each grant covers one resource so that
-  every scope and authorization detail applies to that resource.
+  Each grant covers one resource so that every scope and
+  authorization detail applies to that resource.
 
 Each of the following members is optional. If a member is absent,
 the Grant Issuer MUST omit the corresponding input from the grant.
@@ -411,8 +411,9 @@ Grant Issuer                         Resource Authorization Server
 The servers MUST agree outside this protocol on the relationship,
 the grant profiles the catalog governs, and the eligible target
 tenants. They also agree on signing key sources and allowed algorithms.
-For catalog access, the servers MUST require client authentication,
-DPoP binding of the signed assertion, or both ({{sec-cross-jwt}}).
+For catalog access, the servers MUST agree to require client
+authentication, DPoP binding of the signed assertion, or both
+({{sec-cross-jwt}}).
 
 For a multi-tenant Grant Issuer, the servers use the stable,
 issuer-specific `tenant` value in {{OpenID.Enterprise}}. The account
@@ -521,12 +522,12 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer
 &scope=authorization_grant_catalog.read
 ~~~
 
-When the relationship requires client authentication, the Grant Issuer
-MUST also authenticate using its registered method. A JWT client
+The Grant Issuer MUST use the protections agreed in {{as-metadata}}.
+It authenticates using its registered method when required. A JWT client
 assertion MUST have the Resource Authorization Server's issuer
-identifier as its sole audience {{RFC10070}}. When the relationship
-does not require client authentication, the Grant Issuer MUST use
-a DPoP-bound assertion and omit `client_id`.
+identifier as its sole audience {{RFC10070}}. Without client
+authentication, the Grant Issuer MUST use a DPoP-bound assertion
+and omit `client_id`.
 
 For a DPoP-bound assertion, the Grant Issuer MUST verify that
 `grant_types_supported` lists the DPoP grant type and include the
@@ -551,15 +552,14 @@ only if all of the following checks succeed.
    `iat` by more than 300 seconds, without a skew allowance.
 
 3. Verify that `iss` and the presence and value of `tenant` identify
-   a currently authorized relationship. For an unbound assertion or
-   whenever the relationship requires client authentication,
-   authenticate the client and verify that the relationship
-   authorizes that client to act for the issuer.
+   a currently authorized relationship. If client authentication
+   is required or attempted, authenticate the client and verify
+   that the relationship authorizes it to act for the issuer.
 
 4. For the DPoP grant type, verify that `cnf.jkt` matches the
    thumbprint of the key used for the proof. For the bearer grant
-   type, reject assertions containing `cnf` and requests for
-   relationships that require a bound assertion.
+   type, reject the request if the assertion contains `cnf`, the
+   relationship requires binding, or the client is unauthenticated.
 
 5. Atomically check and record that this is the first accepted use of
    `jti` for this `iss` across all token endpoint instances. Retain
@@ -729,10 +729,9 @@ profiles in that relationship ({{issuing}}). Without prior approvals,
 issuance for those profiles stops until an administrator approves
 entries.
 
-Once activated, catalog-based issuance for a profile ends only
-when the servers explicitly remove that profile from their agreement
-({{as-metadata}}). Only then may the Grant Issuer resume manual
-configuration for that profile in the relationship.
+After activation, the Grant Issuer MUST NOT resume manual issuance
+for a profile unless both servers explicitly agree outside this
+protocol to end catalog use for that profile in the relationship.
 
 The Grant Issuer MUST configure a finite maximum age for each
 relationship. It SHOULD choose an age no longer than the delay it
@@ -875,20 +874,19 @@ individual client.
 {: #clients}
 
 The IdP Authorization Server processes the Token Exchange request
-{{RFC8693}} under {{Section 4.3.3 of ID-JAG}}. If the subject token
-is valid but the client or end user lacks authorization to obtain an
-ID-JAG for the target Resource Authorization Server, it returns
-`access_denied` ({{Section 4.3.4.3 of ID-JAG}}). This includes the
-case where the selected target tenant has active ID-JAG approvals
-but every such approval excludes the client ({{installation}}).
-The IdP checks this before considering individual resources.
+{{RFC8693}} under {{Section 4.3.3 of ID-JAG}}. Before selecting a
+resource, it MUST return `access_denied` if the subject token is
+valid but the client or end user lacks authorization for the target
+Resource Authorization Server ({{Section 4.3.4.3 of ID-JAG}}).
+This includes the case where the selected target tenant has active
+ID-JAG approvals but all exclude the client ({{installation}}).
 
 For an authorized client and end user, the IdP Authorization Server
 MUST return `invalid_target` if it cannot grant any requested resource
 under {{issuing}}, including when no active approval covers any
-requested resource. If the request omits
-`resource`, it MUST select one default resource it can grant under
-local policy and {{issuing}} or return `invalid_target`.
+requested resource. If the request omits `resource`, it MUST select
+one default resource it can grant under local policy and {{issuing}}
+or return `invalid_target`.
 
 The IdP Authorization Server supplies required claims and `sub_id`
 from its own sources when local policy permits their release.
