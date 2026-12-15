@@ -601,8 +601,11 @@ Authorization Server and relationship.
 The server SHOULD supply a strong entity tag and support
 `If-None-Match` {{RFC9110}}. The Grant Issuer MUST use only the tag
 of the view currently staged or installed for that endpoint and
-relationship. An HTTP 304 (Not Modified) response confirms that view.
-A new view replaces the previous one as described in {{activation}}.
+relationship. An HTTP 304 (Not Modified) response confirms that view
+only if the tag still matches and the metadata checks succeed
+({{composition}}). The Grant Issuer MUST discard a response if a
+retrieval started later for the same relationship has already
+succeeded ({{activation}}).
 
 ## Errors {#errors}
 
@@ -644,9 +647,9 @@ The Grant Issuer then checks each entry against {{relationship-view}},
 or malformed entry, such as one with a numeric `display`, makes only
 that entry unusable. The Grant Issuer MUST skip it for issuance.
 
-If a well-formed entry has the catalog `id`, entry `id`, and
-`revision` of an approval but different rules ({{revision}}), the
-Grant Issuer MUST reject the whole view.
+The Grant Issuer MUST reject the whole view if a well-formed entry
+matches an approval for the same relationship, catalog `id`, entry
+`id`, and `revision` but has different rules ({{revision}}).
 
 The Grant Issuer SHOULD tell administrators why it rejected a view
 or cannot use an entry.
@@ -660,11 +663,16 @@ a requirement.
 
 ## Public Metadata {#composition}
 
-On each catalog retrieval, the Grant Issuer MUST obtain current
-Authorization Server Metadata and check every entry against it, even
-if the catalog endpoint returns HTTP 304. It MUST also check entries
-against newer metadata it obtains between retrievals. These checks
-exclude Protected Resource Metadata {{RFC9728}}.
+On each catalog retrieval, including HTTP 304, the Grant Issuer MUST
+obtain current Authorization Server Metadata and check every entry
+against it. Cached metadata qualifies only if fresh or successfully
+revalidated under {{RFC9111}}. If current metadata is unavailable,
+the retrieval fails and the Grant Issuer MUST NOT reset the view's
+age ({{activation}}).
+
+The Grant Issuer MUST also check entries against newer metadata it
+obtains between retrievals. These checks exclude Protected Resource
+Metadata {{RFC9728}}.
 The catalog already identifies the resources offered to the
 relationship.
 
@@ -723,7 +731,9 @@ An administrator of the Grant Issuer approves all or part of an entry
 for one target tenant. Approval MUST preserve every requirement
 but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
-clients or subjects.
+clients or subjects. If approval depends on a client identifier
+mapping, the Grant Issuer records the mapping and MUST reevaluate
+the approval before using a changed mapping.
 
 The Grant Issuer records the relationship, target tenant (including
 an absent `tenant_id`), catalog `id`, entry `id`, `revision`, the
@@ -731,17 +741,17 @@ entry's rules, and approved values with each approval.
 
 A view change MUST NOT create or expand an approval. The following
 rules apply to staged and installed views. Withdrawal ends even a
-suspended approval. A malformed entry with an approved `id` suspends
-the approval whatever its `revision`; only a well-formed entry can
-replace a revision. Only active approvals in the installed view
-permit issuance.
+suspended approval. A malformed entry with the approved `id` in the
+same catalog suspends the approval regardless of its `revision`.
+Only active approvals in the installed view permit issuance.
 
 | Event | Effect on approval |
 | --- | --- |
 | Only presentation text changes | No change |
 | The entry becomes unusable or the view expires | Suspend approval |
 | The same entry and revision are usable in a fresh view | Resume suspended approval |
-| Tenant, catalog reference, entry `id`, or `revision` is withdrawn or replaced | End approval permanently |
+| Tenant, catalog reference, or entry `id` is withdrawn or replaced | End approval permanently |
+| A well-formed entry has a different `revision` | End approval permanently |
 {: title="Approval Changes Within a Relationship"}
 
 For example, an administrator approves `messages.read` in
@@ -793,7 +803,7 @@ or certificate whose possession the client has demonstrated.
 A specification that applies the catalog to another grant profile
 defines the following:
 
-* the identifier used in `profile` and the `typ` of its grants;
+* the identifier used in `profile` and, for JWT grants, the `typ` value;
 
 * how a grant conveys its issuer, issuer tenant, target tenant, and
   each entry input; entries for the profile omit any input it cannot
@@ -823,18 +833,16 @@ individual client.
 {: #clients}
 
 The IdP Authorization Server processes the Token Exchange request
-{{RFC8693}} under {{Section 4.3.3 of ID-JAG}}. If the request omits
-`resource`, the IdP Authorization Server MUST select one default
-resource under local policy or return `invalid_target`, rather than
-issue an ID-JAG for no specific resource.
+{{RFC8693}} under {{Section 4.3.3 of ID-JAG}}. If the subject token
+is valid but the client or end user lacks authorization to obtain an
+ID-JAG for the target Resource Authorization Server, it returns
+`access_denied` ({{Section 4.3.4.3 of ID-JAG}}).
 
-A requested resource passes target selection if it is the `resource`
-of an entry for this profile, usable or not, in the selected tenant's
-catalog. If none passes, the IdP Authorization Server returns
-`invalid_target`. If one passes but no active approval permits the
-request, it MUST return `access_denied`
-({{Section 4.3.4.3 of ID-JAG}}), not the `invalid_target` that
-{{Section 4.3.3 of ID-JAG}} prescribes when no resource is granted.
+For an authorized client and end user, the IdP Authorization Server
+MUST return `invalid_target` if it cannot grant any requested resource
+under {{issuing}}, even if the catalog lists it. If the request omits
+`resource`, it MUST select one default resource it can grant under
+local policy and {{issuing}} or return `invalid_target`.
 
 ## Mapping an Entry to Claims {#jwt-reserved}
 
@@ -937,8 +945,9 @@ Until the Grant Issuer stops using stale configuration, clients may
 receive claims in grants the Resource Authorization Server rejects.
 An outage longer than the maximum age stops issuance for the
 relationship. To stop issuance sooner, the Resource Authorization
-Server can serve a view with no target tenants and end catalog access
-after the Grant Issuer retrieves it.
+Server can serve a view with no target tenants before ending catalog
+access. Issuance stops when the Grant Issuer installs that view or
+the previous view expires. Retrieval alone does not confirm installation.
 
 ## Tenant Isolation {#sec-tenant}
 
@@ -1156,10 +1165,12 @@ The RFC Editor is asked to remove this appendix before publication.
   subset, or the return of a withdrawn entry?
   [Issue #12](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/12)
 
+* Should a missing approval for a listed resource yield
+  `access_denied`? Would that disclose catalog membership to clients?
+
 * Should the Resource Authorization Server be able to limit the
-  maximum age configured by the Grant Issuer? How can it signal
-  termination if refresh fails? Should a client receive a temporary
-  error instead of `access_denied` while a view has expired?
+  maximum age or signal termination when refresh fails? Should an
+  expired view cause a temporary error?
   [Issue #16](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16)
 
 * How should an entry mark extensions the Grant Issuer must understand?
@@ -1191,14 +1202,15 @@ The RFC Editor is asked to remove this appendix before publication.
   view is installed. Allow review and approval before activation.
   Require a local maximum age and stop issuance at expiry.
 
-* Reevaluate entries when Authorization Server Metadata changes.
-  Clarify view validation and ID-JAG error handling.
+* Check current Authorization Server Metadata on every retrieval,
+  including HTTP 304. Discard superseded responses.
 
-* Return `access_denied`, not `invalid_target`, when a requested
-  resource is in the catalog but no approval permits the request.
+* Distinguish denial of access to the Resource Authorization Server
+  (`access_denied`) from failure to grant a resource (`invalid_target`).
 
-* End an approval when its tenant, catalog reference, entry, or
-  revision leaves the view. Restoring it requires fresh approval.
+* Require fresh approval after withdrawal of a tenant, catalog
+  reference, or entry, or a revision change in a well-formed entry.
+  A malformed entry suspends approval.
 
 -01
 
