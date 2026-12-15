@@ -604,6 +604,13 @@ Authorization Server and relationship.
 
 ## Refresh {#refresh}
 
+This protocol is designed for views with up to several thousand
+tenant objects. To reduce transfer size, the Grant Issuer SHOULD
+advertise supported content codings in `Accept-Encoding` {{RFC9110}}.
+The server SHOULD compress the view when the Grant Issuer accepts
+a compression method the server supports. Size limits apply after
+decompression ({{sec-external}}).
+
 The server SHOULD supply a strong entity tag and support
 `If-None-Match` {{RFC9110}}. The Grant Issuer MUST use only the tag
 of the view currently staged or installed for that endpoint and
