@@ -750,9 +750,7 @@ An administrator of the Grant Issuer approves all or part of an entry
 for one target tenant. Approval MUST preserve every requirement
 but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
-clients or subjects. If approval depends on a client identifier
-mapping, the Grant Issuer records the mapping and MUST reevaluate
-the approval before using a changed mapping.
+clients or subjects.
 
 The Grant Issuer records the relationship, target tenant (including
 an absent `tenant_id`), catalog `id`, entry `id`, `revision`, the
