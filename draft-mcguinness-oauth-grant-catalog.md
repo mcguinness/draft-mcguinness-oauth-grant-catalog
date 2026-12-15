@@ -1157,7 +1157,8 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Should the Resource Authorization Server be able to limit the
   maximum age configured by the Grant Issuer? How can it signal
-  termination if refresh fails?
+  termination if refresh fails? Which error should a client receive
+  while a view has expired?
   [Issue #16](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/16)
 
 * How should an entry mark extensions the Grant Issuer must understand?
@@ -1182,7 +1183,8 @@ The RFC Editor is asked to remove this appendix before publication.
   ([issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
 
 * Require agreement on eligible target tenants and governed profiles.
-  Ignore media type parameters when validating a view.
+
+* Ignore media type parameters when validating a view.
 
 * Require approved catalog entries for the agreed profiles once a
   view is installed. Allow review and approval before activation.
@@ -1190,6 +1192,9 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Reevaluate entries when Authorization Server Metadata changes.
   Clarify view validation and ID-JAG error handling.
+
+* Return `access_denied`, not `invalid_target`, when a requested
+  resource is in the catalog but no approval permits the request.
 
 * End an approval when its tenant, catalog reference, entry, or
   revision leaves the view. Restoring it requires fresh approval.
