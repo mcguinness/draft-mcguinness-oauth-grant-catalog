@@ -714,8 +714,11 @@ day, for each relationship. It measures age from successful
 retrieval of the validated view or its most recent confirmation
 ({{refresh}}).
 Staging, approval, and installation do not reset that clock.
-The Grant Issuer MUST NOT install or issue under a view that has
-reached its maximum age.
+
+A view expires when it reaches its maximum age. The Grant Issuer
+MUST NOT install an expired view or issue grants under it. An
+installed view remains installed after expiry. A successful HTTP 304
+confirmation ({{refresh}}) resets its age even after expiry.
 
 At activation the Grant Issuer MUST install the latest validated
 view as a whole and apply only matching approvals ({{installation}}).
@@ -751,7 +754,7 @@ Only active approvals in the installed view permit issuance.
 | --- | --- |
 | Only presentation text changes | No change |
 | The entry becomes unusable or the view expires | Suspend approval |
-| The same entry and revision are usable in a fresh view | Resume suspended approval |
+| The same entry and revision are usable in an unexpired view | Resume suspended approval |
 | Tenant, catalog reference, or entry `id` is withdrawn or replaced | End approval permanently |
 | A well-formed entry has a different `revision` | End approval permanently |
 {: title="Approval Changes Within a Relationship"}
@@ -759,7 +762,7 @@ Only active approvals in the installed view permit issuance.
 For example, an administrator approves `messages.read` in
 {{fig-view}}. Updated server metadata removes the DPoP grant type.
 The approval is suspended, even if the view is unchanged. Restoring
-the grant type while the view is fresh resumes the approval.
+the grant type while the view is unexpired resumes the approval.
 
 Adding `messages.archive` changes the entry's revision and ends
 the approval. Reverting to revision `1` still requires fresh
@@ -771,11 +774,12 @@ approval ({{open-issues}}).
 Once the Grant Issuer installs a view, it MUST NOT issue a grant for
 an agreed profile ({{as-metadata}}) in that relationship without an
 approved entry in the installed view. It MUST NOT fall back to manual
-configuration if the view is empty, reaches its maximum age, or
+configuration if the view is empty, has expired, or
 cannot be refreshed.
 
-The Grant Issuer selects one eligible target tenant using the request
-and local configuration. It MUST NOT infer the tenant from the issuer
+The Grant Issuer uses the request and local configuration to select
+one eligible target tenant from the installed view. It MUST NOT
+infer the tenant from the issuer
 identifier's form or the number of tenants listed.
 
 If the request names several resources, the Grant Issuer MUST
@@ -955,8 +959,8 @@ Issuer must approve it before including it in a grant.
 A failed refresh leaves the Grant Issuer unable to distinguish an
 outage from termination of the relationship. Ending catalog access
 prevents further disclosure but cannot recall an installed view.
-Until the Grant Issuer stops using stale configuration, clients may
-receive claims in grants the Resource Authorization Server rejects.
+Until that view expires, clients may receive claims in grants
+the Resource Authorization Server rejects.
 An outage longer than the maximum age stops issuance for the
 relationship. To stop issuance sooner, the Resource Authorization
 Server can serve a view with no target tenants before ending catalog
