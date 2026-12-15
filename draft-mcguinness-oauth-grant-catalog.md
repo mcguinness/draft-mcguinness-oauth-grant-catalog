@@ -1008,6 +1008,12 @@ this risk.
 
 The view is unsigned. Its integrity depends on validated metadata and
 TLS server authentication. A revision provides no integrity guarantee.
+An attacker who alters a view can mislead an administrator into
+approving a grant the Resource Authorization Server never offered.
+The client could receive sensitive claims even if the server rejects
+the grant. Altering the view cannot override the server's checks at
+redemption.
+
 The Grant Issuer SHOULD limit response size after decompression and
 treat an oversized response as a failed retrieval.
 
