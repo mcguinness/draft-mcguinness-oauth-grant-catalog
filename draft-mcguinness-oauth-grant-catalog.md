@@ -933,8 +933,13 @@ When the client presents a valid DPoP proof, ID-JAG requires binding
 the grant to the proof key or the client's certificate
 ({{Section 9.11.1.1 of ID-JAG}}). An entry without `grant_binding`
 cannot satisfy that request. If no approved entry permits an
-available binding, the IdP Authorization Server declines issuance
-under {{id-jag}}. Resource Authorization Servers that accept
+available binding for any requested resource, the IdP Authorization
+Server returns `invalid_target` for an otherwise authorized client
+and end user ({{id-jag}}). The error does not identify the missing
+binding. Clients SHOULD NOT automatically retry without the proof,
+as doing so could yield an unbound grant.
+
+Resource Authorization Servers that accept
 DPoP-bound ID-JAGs SHOULD list `dpop` in the applicable entries.
 
 ## Grant Types {#jwt-composition}
