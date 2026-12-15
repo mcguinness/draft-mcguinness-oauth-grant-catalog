@@ -723,6 +723,11 @@ profiles in that relationship ({{issuing}}). Without prior approvals,
 issuance for those profiles stops until an administrator approves
 entries.
 
+Once activated, catalog-based issuance for a profile ends only
+when the servers explicitly remove that profile from their agreement
+({{as-metadata}}). Only then may the Grant Issuer resume manual
+configuration for that profile in the relationship.
+
 The Grant Issuer MUST configure a finite maximum age, such as one
 day, for each relationship. It measures age from successful
 retrieval of the validated view or its most recent confirmation
@@ -1254,7 +1259,8 @@ The RFC Editor is asked to remove this appendix before publication.
 * Drop Protected Resource Metadata checks
   ([issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
 
-* Require agreement on eligible target tenants and governed profiles.
+* Restrict catalog use to agreed tenants and profiles. Require a
+  change to that agreement before reverting to manual configuration.
 
 * Ignore media type parameters when validating a view.
 
