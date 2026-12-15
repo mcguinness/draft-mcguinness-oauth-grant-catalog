@@ -844,6 +844,18 @@ under {{issuing}}, even if the catalog lists it. If the request omits
 `resource`, it MUST select one default resource it can grant under
 local policy and {{issuing}} or return `invalid_target`.
 
+The IdP Authorization Server supplies required claims and `sub_id`
+from its own sources when local policy permits their release.
+Otherwise it skips the entry. For example, the `write` entry in
+{{fig-alternatives}} requires the IdP to supply `department`.
+
+Within the approval, the IdP Authorization Server MAY grant a subset
+of the requested scopes and MAY modify, filter, or omit authorization
+details under {{Section 4.3.3 of ID-JAG}}. It evaluates each resulting
+object in full. If the request omits `scope`, a predefined default
+scope ({{Section 3.3 of RFC6749}}) can satisfy a requirement under
+{{issuing}}.
+
 ## Mapping an Entry to Claims {#jwt-reserved}
 
 The JWT has the protected `typ` value `oauth-id-jag+jwt`. The
