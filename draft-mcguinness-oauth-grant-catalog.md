@@ -621,11 +621,11 @@ decompression ({{sec-external}}).
 The server SHOULD supply a strong entity tag and support
 `If-None-Match` {{RFC9110}}. The Grant Issuer MUST use only the tag
 of the view currently staged or installed for that endpoint and
-relationship. An HTTP 304 (Not Modified) response confirms that view
-only if the tag still matches and the Grant Issuer obtains current
-metadata ({{composition}}). The Grant Issuer MUST discard a response if a
-retrieval started later for the same relationship has already
-succeeded ({{activation}}).
+relationship. An HTTP 304 (Not Modified) response confirms the view
+whose tag the request carried, but only if the Grant Issuer obtains
+current metadata ({{composition}}). The Grant Issuer MUST discard a
+response if a retrieval started later for the same relationship has
+already succeeded ({{activation}}).
 
 ## Errors {#errors}
 
