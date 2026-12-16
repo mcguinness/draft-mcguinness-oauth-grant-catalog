@@ -207,8 +207,9 @@ The document is a JSON object {{RFC8259}} and MUST conform to I-JSON
 {{RFC7493}}. All four top-level members are REQUIRED. Implementations
 MUST compare identifiers and protocol values as strings without
 normalization ({{Section 6.2.1 of RFC3986}}).
-For any member defined here, a JSON `null` value violates the
-member's type even when the member is optional ({{validation}}).
+For any member defined in this document, a JSON `null` value
+violates the member's type even when the member is optional
+({{validation}}).
 
 `authorization_server`
 : A string containing the Resource Authorization Server's issuer
