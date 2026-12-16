@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        15 December 2026
-Expires: 18 June 2027
+Intended status: Standards Track                        16 December 2026
+Expires: 19 June 2027
 
 
                    OAuth Authorization Grant Catalog
@@ -55,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 June 2027.
+   This Internet-Draft will expire on 19 June 2027.
 
 Copyright Notice
 
@@ -239,8 +239,8 @@ Table of Contents
    [RFC7493].  All four top-level members are REQUIRED.  Implementations
    MUST compare identifiers and protocol values as strings without
    normalization (Section 6.2.1 of [RFC3986]).  For any member defined
-   here, a JSON null value violates the member's type even when the
-   member is optional (Section 5.1).
+   in this document, a JSON null value violates the member's type even
+   when the member is optional (Section 5.1).
 
    authorization_server  A string containing the Resource Authorization
       Server's issuer identifier [RFC8414].
@@ -623,10 +623,10 @@ Table of Contents
    The server SHOULD supply a strong entity tag and support If-None-
    Match [RFC9110].  The Grant Issuer MUST use only the tag of the view
    currently staged or installed for that endpoint and relationship.  An
-   HTTP 304 (Not Modified) response confirms that view only if the tag
-   still matches and the Grant Issuer obtains current metadata
-   (Section 5.2).  The Grant Issuer MUST discard a response if a
-   retrieval started later for the same relationship has already
+   HTTP 304 (Not Modified) response confirms the view whose tag the
+   request carried, but only if the Grant Issuer obtains current
+   metadata (Section 5.2).  The Grant Issuer MUST discard a response if
+   a retrieval started later for the same relationship has already
    succeeded (Section 5.3).
 
 4.7.  Errors
@@ -973,13 +973,14 @@ Table of Contents
    in its metadata.  If omitted, the default in Section 2 of [RFC8414]
    includes neither JWT grant type, so no ID-JAG entry is usable.
 
-   The Grant Issuer MUST skip the entire entry if any grant type it
-   requires is missing, even for an optional binding.  An entry listing
-   dpop requires urn:ietf:params:oauth:grant-type:jwt-dpop (Section 4.1
-   of [JWT-DPOP]).  An entry permitting an unbound or certificate-bound
-   grant requires urn:ietf:params:oauth:grant-type:jwt-bearer.
-   Advertising ID-JAG in authorization_grant_profiles_supported also
-   requires the bearer grant type (Section 7.2 of [ID-JAG]).
+   A missing grant type makes the whole entry unusable under
+   Section 5.2, even if only an optional binding needs it.  An entry
+   listing dpop requires urn:ietf:params:oauth:grant-type:jwt-dpop
+   (Section 4.1 of [JWT-DPOP]).  An entry permitting an unbound or
+   certificate-bound grant requires urn:ietf:params:oauth:grant-
+   type:jwt-bearer.  Advertising ID-JAG in
+   authorization_grant_profiles_supported also requires the bearer grant
+   type (Section 7.2 of [ID-JAG]).
 
 6.3.  Example Grant
 
