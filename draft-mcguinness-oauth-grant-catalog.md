@@ -871,6 +871,8 @@ constraints in {{processing}}.
 The IdP Authorization Server selects the issuer and target tenants
 under {{Section 6.4 of ID-JAG}} and obtains the client's identifier
 at the Resource Authorization Server under {{Section 5.1 of ID-JAG}}.
+If it cannot select an eligible target tenant, it MUST return
+`invalid_target`.
 A relationship-wide entry does not establish eligibility for an
 individual client.
 {: #clients}
