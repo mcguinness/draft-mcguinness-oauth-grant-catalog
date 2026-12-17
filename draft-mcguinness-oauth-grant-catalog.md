@@ -1046,12 +1046,11 @@ from that registration ({{Section 6.3 of WAG}}). The claim name
 is reserved.
 
 In {{Section 5 of WAG}}, the Agent can request a resource at
-redemption. For catalog use the servers MUST agree in advance how
-to restrict the grant to the approved target ({{issuing}}).
-This mapping adds the following constraints to {{WAG}}. The
-provider MUST include each applicable value as a signed claim
-unless the matched registration fixes that value for the lifetime
-of the grant.
+redemption. For catalog use the servers MUST agree in advance which
+of the following values the matched registration fixes for the
+lifetime of the grant ({{issuing}}). This mapping adds a constraint
+to {{WAG}}: the provider MUST include every applicable value that
+the registration does not fix as a signed claim.
 
 * the selected `tenant_id`, when present, as `aud_tenant`;
 * the entry's `resource` as a single `resource` URI string.
