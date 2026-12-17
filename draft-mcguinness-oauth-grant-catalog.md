@@ -1313,9 +1313,9 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Change the error from `access_denied` to `invalid_target` when an
   authorized client and end user cannot obtain a grant for any
-  requested resource. Retain `access_denied` when no active ID-JAG
-  approval for the selected tenant permits the client to act for the
-  end user.
+  requested resource. Retain `access_denied` when the selected tenant
+  has active ID-JAG approvals but none permits the client to act for
+  the end user.
 
 * Skip an entry under which an ID-JAG would grant none of the
   requested scope values.
