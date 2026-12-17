@@ -1095,7 +1095,7 @@ in `grant_types_supported` ({{Section 8 of WAG}}).
 An extension requiring a bound WAG needs a distinct profile
 identifier and mapping ({{profiles}}).
 
-### Example Entry {#wag-example}
+### Example Entry and Grant {#wag-example}
 
 The following entry could appear alongside the ID-JAG
 entry in {{fig-view}}. The provider can issue a WAG for reading
@@ -1116,10 +1116,30 @@ messages only after separate approval of this entry.
 ~~~
 {: #fig-wag title="Messages API Entry for a Monitoring Agent"}
 
-Suppose the registration fixes the target tenant as `customer-acme`
-but permits several APIs. The provider can omit `aud_tenant` and
-must include `"resource": "https://api.example/messages"` in the
-WAG. The Agent cannot redeem it for a different API by changing
+Suppose the provider shares its issuer identifier with others and
+uses `tenant` to tell them apart, and the servers have agreed that
+its registration fixes the target tenant as `customer-acme`. After
+approval of `monitor`, the provider issues a WAG with protected
+`typ` `oauth-wag+jwt` and the following claims. It omits
+`aud_tenant` and `client_id`.
+
+~~~ json
+{
+  "iss": "https://idp.example/",
+  "tenant": "org-acme",
+  "sub": "agent-7f3d",
+  "aud": "https://ras.example/",
+  "resource": "https://api.example/messages",
+  "scope": "messages.read",
+  "roles": ["message-monitor"],
+  "iat": 1788897700,
+  "exp": 1788898000,
+  "jti": "grant-789"
+}
+~~~
+{: #fig-wag-grant title="WAG Claims for the Monitoring Agent"}
+
+The Agent cannot redeem this WAG for a different API by changing
 the token request.
 
 # Security Considerations {#security}
