@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-15T18:54:05.747022+00:00",
+  "timestamp": "2026-12-17T05:03:45.792192+00:00",
   "repo": "mcguinness/draft-mcguinness-oauth-grant-catalog",
   "labels": [
     {
@@ -239,6 +239,32 @@
       "updatedAt": "2026-12-15T17:54:44Z",
       "closedAt": "2026-12-15T17:54:44Z",
       "comments": []
+    },
+    {
+      "number": 35,
+      "id": "I_kwDOVfd2Z88AAAABo4Dfcg",
+      "title": "Distinct error for a listed resource without approval",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/35",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "open-issue"
+      ],
+      "body": "Open question in the Open Questions appendix of the -02 draft.\n\nWhen the catalog lists a requested resource but no active approval permits the request, the IdP Authorization Server returns `invalid_target`. Section 4.3.3 of ID-JAG requires `invalid_target` when the IdP grants none of the requested resources.\n\nQuestions:\n\n- Should this case yield `access_denied` instead? Section 4.3.4.3 of ID-JAG says `access_denied` is remedied through the operator's app assignment or entitlement process, which matches a missing approval. `invalid_target` tells the client to change its request.\n- Would a distinct response disclose to clients which resources the catalog lists for their enterprise?\n\nAn expired view also yields `invalid_target` today; #16 asks whether it should cause a temporary error instead.\n",
+      "createdAt": "2026-12-15T21:58:08Z",
+      "updatedAt": "2026-12-17T00:00:15Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Resolved in [1e70dff](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/commit/1e70dff). The draft returns `access_denied` when all active approvals exclude the client and `invalid_target` when no active approval covers any requested resource. Catalog membership alone does not determine the error.\n\nExpired-view error handling remains tracked in #16.\n",
+          "createdAt": "2026-12-17T00:00:11Z",
+          "updatedAt": "2026-12-17T00:00:11Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -891,6 +917,32 @@
       "mergeCommit": {
         "oid": "0e6c28ed69053f527e5b8f19e6c69d297dd1aca7"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 34,
+      "id": "PR_kwDOVfd2Z88AAAABXMCFcQ",
+      "title": "Clarify catalog validation, refresh, and ID-JAG issuance for -02",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/34",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "## Summary\n\nApply the review of main against published -01. The catalog JSON format stays the same. The token endpoint now requires client authentication, a DPoP-bound signed assertion, or both. Deployments using only an unbound assertion must change their token requests.\n\n## Issuance\n\n- Check authorization for the target Resource Authorization Server before selecting resources. Return `access_denied` if active ID-JAG approvals exist for the selected tenant and all exclude the client. For an otherwise authorized client and end user, return `invalid_target` when no requested resource can be granted, including when no approval covers one. See [ID-JAG \u00a74.3.3](https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.html#section-4.3.3) and [\u00a74.3.4.3](https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.html#section-4.3.4.3).\n- Keep client identifier mapping outside the catalog. Explain required claims, `sub_id`, default scopes, and authorization details processing.\n- A valid DPoP proof requires an approved binding. Discourage automatic retries that drop the proof.\n- Restrict approvals and issuance to agreed tenants and profiles. Returning to manual issuance requires explicit agreement by both servers.\n- Use the published Protected Resource Metadata identifier exactly when available. Grant Issuers do not need to fetch that metadata.\n\n## Validation and operations\n\n- Restore unknown-member and tenant rules. Distinguish omitted members from defined members set to `null`. Limit revision conflicts to active and suspended approvals in the same relationship.\n- Keep a finite local maximum age based on acceptable withdrawal delay. Treat HTTP 401 as a failed retrieval. A matching HTTP 304 can renew an expired view with current metadata. Missing metadata prevents renewal. Incompatible metadata disables the affected entry, including when an optional binding lacks its required grant type.\n- Explain planned entry transitions, compression and response integrity. Keep the longer rationale in [DESIGN.md](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/blob/clarify-catalog-refresh-and-issuance/DESIGN.md).\n\n## Verification\n\nBuilt a 32-page `-02` preview from 6,943 source words. Offline submission idnits passed for XML and text. Checked all four JSON examples, HTTP examples, references, internal HTML links and `git diff --check`.\n\nRelated to #12, #13, #15, #16 and #32.\n\nCloses #35.\n",
+      "createdAt": "2026-12-15T19:46:22Z",
+      "updatedAt": "2026-12-17T00:00:13Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-grant-catalog",
+      "baseRefName": "main",
+      "baseRefOid": "0e6c28ed69053f527e5b8f19e6c69d297dd1aca7",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-grant-catalog",
+      "headRefName": "clarify-catalog-refresh-and-issuance",
+      "headRefOid": "7d3f38237cd7e2156183252f9bb6ac8f77a65d25",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
