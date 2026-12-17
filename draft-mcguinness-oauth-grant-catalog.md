@@ -896,6 +896,12 @@ from its own sources when local policy permits their release.
 Otherwise it skips the entry. For example, the `write` entry in
 {{fig-alternatives}} requires the IdP to supply `department`.
 
+If the request includes `scope`, the IdP Authorization Server MUST
+skip an entry under which it can grant none of the requested scope
+values, because the response cannot report an empty granted scope
+({{Section 4.3.4 of ID-JAG}}). If this leaves no resource it can
+grant, it returns `invalid_target` ({{Section 4.3.3 of ID-JAG}}).
+
 Within the approval, the IdP Authorization Server MAY grant a subset
 of the requested scopes and MAY modify, filter, or omit authorization
 details under {{Section 4.3.3 of ID-JAG}}. It evaluates each resulting
@@ -1295,6 +1301,9 @@ The RFC Editor is asked to remove this appendix before publication.
   requested resource. Retain `access_denied` when no active ID-JAG
   approval for the selected tenant permits the client to act for the
   end user.
+
+* Skip an entry under which an ID-JAG would grant none of the
+  requested scope values.
 
 * Limit revision conflict checks to active and suspended approvals
   in the same relationship.
