@@ -693,9 +693,9 @@ the retrieval fails and the Grant Issuer MUST NOT reset the view's
 age ({{activation}}).
 
 The Grant Issuer MUST also check entries against newer metadata it
-obtains between retrievals. The Grant Issuer relies on the catalog
-for resource identifiers ({{entry}}). These checks require no
-retrieval of Protected Resource Metadata.
+obtains between retrievals. The Grant Issuer takes resource
+identifiers from the catalog ({{entry}}) and does not use Protected
+Resource Metadata to decide whether an entry is usable.
 
 The following conditions make individual entries unusable without
 invalidating the retrieval. The Grant Issuer MUST NOT use an entry
