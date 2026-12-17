@@ -117,6 +117,11 @@ checks for changes. The client requests and redeems grants under
 {{ID-JAG}} with the additional constraints in {{id-jag}}.
 {: #overview}
 
+After activation, the catalog governs issuance for the agreed
+profiles. If the issuing server cannot refresh the catalog within a
+locally configured maximum age, issuance for those profiles stops
+until a refresh succeeds.
+
 The catalog supplies configuration. Each server still decides whether
 to authorize a particular request. Client registration, mapping client
 and subject identifiers between servers, and establishing trust are
