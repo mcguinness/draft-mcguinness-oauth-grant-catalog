@@ -1032,8 +1032,10 @@ Authorization Server MUST NOT require a client registration per
 Agent ({{Section 5 of WAG}}).
 
 The provider selects the tenant and resource from the intended
-access and its configuration. If no approved entry permits issuance,
-it MUST NOT issue the WAG. {{WAG}} leaves issuance to the provider.
+access and its configuration. The intended access takes the place
+of the issuance request in {{issuing}}. If no approved entry permits
+issuance, it MUST NOT issue the WAG. {{WAG}} leaves issuance to the
+provider.
 Redemption uses the error rules in {{Section 7 of WAG}}.
 
 ### Tenant and Resource Selection {#wag-target}
