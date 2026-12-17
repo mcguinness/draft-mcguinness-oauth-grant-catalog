@@ -122,10 +122,11 @@ its own behalf. Access to the same API under that profile requires
 a separate entry and approval.
 {: #overview}
 
-After activation, the catalog governs issuance for the agreed
-profiles. If the issuing server cannot refresh the catalog within a
-locally configured maximum age, issuance for those profiles stops
-until a refresh succeeds.
+Once the issuing server activates catalog-based issuance for a
+profile, the catalog governs issuance for that profile. If the
+issuing server cannot refresh the catalog within a locally
+configured maximum age, issuance for activated profiles stops until
+a refresh succeeds.
 
 The catalog supplies configuration. Each server still decides whether
 to authorize a particular request. Client registration, mapping client
@@ -738,16 +739,17 @@ Public metadata cannot add permissions to an entry.
 
 ## Activation and Refresh {#activation}
 
-Before the first installation, the Grant Issuer MAY stage a validated
-view for review and approval while continuing to use its existing
-configuration. A staged view cannot authorize issuance. Installing
-the first view activates catalog-based issuance for all agreed
-profiles in that relationship ({{issuing}}). Without prior approvals,
-issuance for those profiles stops until an administrator approves
-entries.
+The Grant Issuer activates catalog-based issuance separately for each
+agreed profile in a relationship ({{issuing}}). Activating one profile
+does not activate another. Before activating a profile, the Grant
+Issuer MAY review and approve that profile's entries in a staged or
+installed view while continuing to use its existing configuration
+for that profile. A staged view cannot authorize issuance. Without
+prior approvals, issuance for an activated profile stops until an
+administrator approves entries.
 
-After activation, the Grant Issuer MUST NOT resume manual issuance
-for a profile unless both servers explicitly agree outside this
+After activating a profile, the Grant Issuer MUST NOT resume manual
+issuance for it unless both servers explicitly agree outside this
 protocol to end catalog use for that profile in the relationship.
 
 The Grant Issuer MUST configure a finite maximum age for each
@@ -762,8 +764,9 @@ MUST NOT install an expired view or issue grants under it. An
 installed view remains installed after expiry. A successful HTTP 304
 confirmation ({{refresh}}) resets its age even after expiry.
 
-At activation the Grant Issuer MUST install the latest validated
-view as a whole and apply only matching approvals ({{installation}}).
+When it first activates a profile in a relationship, the Grant Issuer
+MUST install the latest validated view as a whole and apply only
+matching approvals ({{installation}}).
 Thereafter, each new validated view MUST replace the installed view
 in full without waiting for approval of new entries. An empty view
 withdraws all target tenants. A failed request, interrupted response,
@@ -826,9 +829,9 @@ avoiding an interruption in issuance.
 
 ## Issuing a Grant {#issuing}
 
-Once the Grant Issuer installs a view, it MUST NOT issue a grant for
-an agreed profile ({{as-metadata}}) in that relationship without an
-active approval for an entry in the installed view. It MUST NOT
+Once the Grant Issuer activates a profile ({{activation}}), it
+MUST NOT issue a grant for that profile in that relationship without
+an active approval for an entry in the installed view. It MUST NOT
 fall back to manual configuration if the view is empty, has expired,
 or cannot be refreshed.
 
@@ -1428,9 +1431,9 @@ The RFC Editor is asked to remove this appendix before publication.
 * Require client authentication, a DPoP-bound assertion, or both
   when requesting a catalog access token.
 
-* Require approved catalog entries for the agreed profiles once a
-  view is installed. Allow review and approval before activation.
-  Require a local maximum age and stop issuance at expiry.
+* Require approved catalog entries for each profile once it is
+  activated. Allow review and approval before activating each
+  profile. Require a local maximum age and stop issuance at expiry.
 
 * Check current Authorization Server Metadata on every retrieval,
   including HTTP 304, and recheck entries when metadata changes.
