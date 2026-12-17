@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        16 December 2026
-Expires: 19 June 2027
+Intended status: Standards Track                        17 December 2026
+Expires: 20 June 2027
 
 
                    OAuth Authorization Grant Catalog
@@ -55,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 19 June 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -625,9 +625,8 @@ Table of Contents
    currently staged or installed for that endpoint and relationship.  An
    HTTP 304 (Not Modified) response confirms the view whose tag the
    request carried, but only if the Grant Issuer obtains current
-   metadata (Section 5.2).  The Grant Issuer MUST discard a response if
-   a retrieval started later for the same relationship has already
-   succeeded (Section 5.3).
+   metadata (Section 5.2).  The Grant Issuer MUST NOT have more than one
+   catalog retrieval in progress for the same relationship.
 
 4.7.  Errors
 
@@ -694,9 +693,9 @@ Table of Contents
    (Section 5.3).
 
    The Grant Issuer MUST also check entries against newer metadata it
-   obtains between retrievals.  The Grant Issuer relies on the catalog
-   for resource identifiers (Section 3.2).  These checks require no
-   retrieval of Protected Resource Metadata.
+   obtains between retrievals.  The Grant Issuer takes resource
+   identifiers from the catalog (Section 3.2) and does not use Protected
+   Resource Metadata to decide whether an entry is usable.
 
    The following conditions make individual entries unusable without
    invalidating the retrieval.  The Grant Issuer MUST NOT use an entry
@@ -763,7 +762,8 @@ Table of Contents
    for one target tenant.  The Grant Issuer MUST restrict approval and
    catalog-based issuance to the tenants and profiles agreed under
    Section 4.1.  Listing a tenant or profile cannot establish that
-   agreement.
+   agreement.  Removing a tenant or profile from the agreement ends all
+   approvals that depend on it.  Restoring it requires fresh approval.
 
    Approval MUST preserve every requirement but can exclude optional
    items, restrict methods or formats, or require optional inputs.
@@ -889,7 +889,8 @@ Table of Contents
    but the client or end user lacks authorization for the target
    Resource Authorization Server (Section 4.3.4.3 of [ID-JAG]).  This
    includes the case where the selected target tenant has active ID-JAG
-   approvals but all exclude the client (Section 5.4).
+   approvals but none permits the client to act for the end user
+   (Section 5.4).
 
    For an authorized client and end user, the IdP Authorization Server
    MUST return invalid_target if it cannot grant any requested resource
@@ -1426,6 +1427,8 @@ Document History
 
    *  Restrict catalog use to agreed tenants and profiles.  Require a
       change to that agreement before reverting to manual configuration.
+      Removing a tenant or profile from the agreement ends its
+      approvals.
 
    *  Ignore media type parameters when validating a view.
 
@@ -1438,12 +1441,13 @@ Document History
 
    *  Check current Authorization Server Metadata on every retrieval,
       including HTTP 304, and recheck entries when metadata changes.
-      Discard superseded responses.
+      Allow one retrieval at a time for each relationship.
 
    *  Change the error from access_denied to invalid_target when an
       authorized client and end user cannot obtain a grant for any
-      requested resource.  Retain access_denied when all active ID-JAG
-      approvals for the selected tenant exclude the client.
+      requested resource.  Retain access_denied when no active ID-JAG
+      approval for the selected tenant permits the client to act for the
+      end user.
 
    *  Limit revision conflict checks to active and suspended approvals
       in the same relationship.

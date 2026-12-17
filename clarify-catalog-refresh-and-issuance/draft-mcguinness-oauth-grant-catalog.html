@@ -1056,7 +1056,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 19 June 2027</td>
+<td class="center">Expires 20 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1069,12 +1069,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-grant-catalog-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-16" class="published">16 December 2026</time>
+<time datetime="2026-12-17" class="published">17 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-19">19 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-20">20 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1131,7 +1131,7 @@ evaluates each grant at redemption.<a href="#section-abstract-1" class="pilcrow"
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 19 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 20 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1961,9 +1961,9 @@ decompression (<a href="#sec-external" class="auto internal xref">Section 7.4</a
 of the view currently staged or installed for that endpoint and
 relationship. An HTTP 304 (Not Modified) response confirms the view
 whose tag the request carried, but only if the Grant Issuer obtains
-current metadata (<a href="#composition" class="auto internal xref">Section 5.2</a>). The Grant Issuer <span class="bcp14">MUST</span> discard a
-response if a retrieval started later for the same relationship has
-already succeeded (<a href="#activation" class="auto internal xref">Section 5.3</a>).<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+current metadata (<a href="#composition" class="auto internal xref">Section 5.2</a>). The Grant Issuer <span class="bcp14">MUST NOT</span> have
+more than one catalog retrieval in progress for the same
+relationship.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="errors">
@@ -2048,9 +2048,9 @@ revalidated under <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span
 the retrieval fails and the Grant Issuer <span class="bcp14">MUST NOT</span> reset the view's
 age (<a href="#activation" class="auto internal xref">Section 5.3</a>).<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <p id="section-5.2-2">The Grant Issuer <span class="bcp14">MUST</span> also check entries against newer metadata it
-obtains between retrievals. The Grant Issuer relies on the catalog
-for resource identifiers (<a href="#entry" class="auto internal xref">Section 3.2</a>). These checks require no
-retrieval of Protected Resource Metadata.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
+obtains between retrievals. The Grant Issuer takes resource
+identifiers from the catalog (<a href="#entry" class="auto internal xref">Section 3.2</a>) and does not use Protected
+Resource Metadata to decide whether an entry is usable.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 <p id="section-5.2-3">The following conditions make individual entries unusable without
 invalidating the retrieval. The Grant Issuer <span class="bcp14">MUST NOT</span> use an entry
 if any of them holds.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
@@ -2123,7 +2123,8 @@ changes to the relationship.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 for one target tenant. The Grant Issuer <span class="bcp14">MUST</span> restrict approval and
 catalog-based issuance to the tenants and profiles agreed under
 <a href="#as-metadata" class="auto internal xref">Section 4.1</a>. Listing a tenant or profile cannot establish that
-agreement.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+agreement. Removing a tenant or profile from the agreement ends all
+approvals that depend on it. Restoring it requires fresh approval.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <p id="section-5.4-2">Approval <span class="bcp14">MUST</span> preserve every requirement
 but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
@@ -2271,7 +2272,8 @@ resource, it <span class="bcp14">MUST</span> return <code>access_denied</code> i
 valid but the client or end user lacks authorization for the target
 Resource Authorization Server (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4.3" class="relref">Section 4.3.4.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).
 This includes the case where the selected target tenant has active
-ID-JAG approvals but all exclude the client (<a href="#installation" class="auto internal xref">Section 5.4</a>).<a href="#section-6-6" class="pilcrow">¶</a></p>
+ID-JAG approvals but none permits the client to act for the end
+user (<a href="#installation" class="auto internal xref">Section 5.4</a>).<a href="#section-6-6" class="pilcrow">¶</a></p>
 <p id="section-6-7">For an authorized client and end user, the IdP Authorization Server
 <span class="bcp14">MUST</span> return <code>invalid_target</code> if it cannot grant any requested resource
 under <a href="#issuing" class="auto internal xref">Section 5.5</a>, including when no active approval covers any
@@ -3019,7 +3021,8 @@ identifier published there when available.<a href="#appendix-B-3.2.1" class="pil
 </li>
         <li class="normal" id="appendix-B-3.3">
           <p id="appendix-B-3.3.1">Restrict catalog use to agreed tenants and profiles. Require a
-change to that agreement before reverting to manual configuration.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
+change to that agreement before reverting to manual configuration.
+Removing a tenant or profile from the agreement ends its approvals.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.4">
           <p id="appendix-B-3.4.1">Ignore media type parameters when validating a view.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
@@ -3036,13 +3039,14 @@ Require a local maximum age and stop issuance at expiry.<a href="#appendix-B-3.6
         <li class="normal" id="appendix-B-3.7">
           <p id="appendix-B-3.7.1">Check current Authorization Server Metadata on every retrieval,
 including HTTP 304, and recheck entries when metadata changes.
-Discard superseded responses.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
+Allow one retrieval at a time for each relationship.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.8">
           <p id="appendix-B-3.8.1">Change the error from <code>access_denied</code> to <code>invalid_target</code> when an
 authorized client and end user cannot obtain a grant for any
-requested resource. Retain <code>access_denied</code> when all active ID-JAG
-approvals for the selected tenant exclude the client.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
+requested resource. Retain <code>access_denied</code> when no active ID-JAG
+approval for the selected tenant permits the client to act for the
+end user.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.9">
           <p id="appendix-B-3.9.1">Limit revision conflict checks to active and suspended approvals
