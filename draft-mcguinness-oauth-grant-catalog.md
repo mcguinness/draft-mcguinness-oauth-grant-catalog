@@ -33,6 +33,7 @@ author:
 
 normative:
   ID-JAG: I-D.draft-ietf-oauth-identity-assertion-authz-grant-06
+  WAG: I-D.carleton-workload-authz-grant-02
   JWT-DPOP: I-D.draft-parecki-oauth-jwt-dpop-grant-02
   RFC3986:
   RFC6749:
@@ -75,14 +76,14 @@ informative:
 
 --- abstract
 
-An OAuth Authorization Grant Catalog describes the grants one
-authorization server accepts from another. For each eligible tenant,
-the catalog identifies the protected resources and the requirements
-for scopes, authorization details, claims, subject identifiers, and
-key binding. This specification defines how the issuing server
-retrieves its catalog over OAuth and uses it to configure issuance of
-Identity Assertion JWT Authorization Grants. The receiving server
-evaluates each grant at redemption.
+An OAuth Authorization Grant Catalog describes the JWT authorization
+grants an authorization server accepts from a trusted issuer. For
+each eligible tenant, it identifies the protected resources, grant
+profiles, and requirements for issuing grants. This specification
+defines how an issuer retrieves and uses the catalog over OAuth.
+It specifies mappings for Identity Assertion JWT Authorization Grants
+and Workload Authorization Grants and describes how other JWT
+authorization grant profiles can use the same catalog.
 
 --- middle
 
@@ -113,8 +114,12 @@ provide a different answer to each enterprise. Once the servers
 establish trust and agree on tenants and profiles, the issuing server
 retrieves its catalog. An administrator can approve entries
 before activating catalog-based issuance. The issuing server then
-checks for changes. The client requests and redeems grants under
-{{ID-JAG}} with the additional constraints in {{id-jag}}.
+checks for changes.
+
+The application's authorization server might also accept a Workload
+Authorization Grant (WAG) {{WAG}} from a monitoring agent acting on
+its own behalf. Access to the same API under that profile requires
+a separate entry and approval.
 {: #overview}
 
 The catalog supplies configuration. Each server still decides whether
@@ -127,13 +132,16 @@ outside the scope of this specification.
 {::boilerplate bcp14-tagged}
 
 This specification uses the terms defined in {{RFC6749}} and
-{{ID-JAG}}. In the example above, the identity provider is the
-**Grant Issuer**, the application's authorization server is the
-**Resource Authorization Server**, and the assistant is the **client**.
-The Grant Issuer itself acts as an OAuth client when retrieving the
-catalog. The catalog is disclosed to the relationship, not to an
-application client, so retrieval is not the protected discovery of
-{{Section 9.7 of ID-JAG}}.
+{{RFC7523}}. A **JWT authorization grant (JAG)** is a JSON Web Token
+(JWT) {{RFC7519}} presented as an authorization grant under
+{{Section 2.1 of RFC7523}} or a profile such as {{JWT-DPOP}}.
+A **grant profile** defines the grant's
+meaning and the rules for issuing and redeeming it.
+
+The **Grant Issuer** issues and signs the grant. The **client**
+presents it to the **Resource Authorization Server** for an access
+token. The Grant Issuer acts as an OAuth client in its own right
+when retrieving the catalog.
 
 A **tenant** is an administrative boundary within an issuer. The
 **issuer tenant** belongs to the Grant Issuer. The **target tenant**
@@ -227,10 +235,9 @@ violates the member's type even when the member is optional
   required `grant_catalog` is the string identifier of a catalog in
   `grant_catalogs`. Its `tenant_id` is the target tenant identifier.
   The Resource Authorization Server MUST include `tenant_id` unless
-  the server's issuer identifier alone identifies the tenant. This
-  is stricter than {{Section 4.4.1 of ID-JAG}}. Each `tenant_id` MUST
-  be unique. The array MUST NOT contain more than one tenant object
-  without `tenant_id`.
+  the server's issuer identifier alone identifies the tenant.
+  Each `tenant_id` MUST be unique. The array MUST NOT contain more
+  than one tenant object without `tenant_id`.
 
 `grant_catalogs`
 : An array containing each referenced catalog exactly once and no
@@ -259,9 +266,10 @@ An entry has four required members.
   version of the entry ({{revision}}).
 
 `profile`
-: A URI string identifying the authorization grant profile
-  ({{Section 7.2 of ID-JAG}}). Several profiles can use the same OAuth
-  grant type. This document specifies how to use ID-JAG ({{id-jag}}).
+: A URI string identifying the grant profile ({{profiles}}). It is
+  the same identifier used in `authorization_grant_profiles_supported`
+  ({{Section 7.2 of ID-JAG}}). Several profiles can use the same
+  OAuth grant type.
 
 `resource`
 : A resource indicator {{RFC8707}}, expressed as an absolute URI
@@ -274,7 +282,7 @@ An entry has four required members.
 Each of the following members is optional. If a member is absent,
 the Grant Issuer MUST omit the corresponding input from the grant.
 For example, the absence of `claims` in {{fig-view}} excludes `email`.
-The profile determines which claims are reserved ({{jwt-reserved}}).
+The profile determines which claims are reserved ({{profiles}}).
 
 `scope`
 : An object with `requirement` and `values`. Each element of `values`
@@ -386,10 +394,10 @@ HTTP entity tag applies to the entire document ({{refresh}}).
 
 # Retrieving a Catalog {#oauth-binding}
 
-The Grant Issuer signs a JSON Web Token (JWT) on its own behalf and
-exchanges it for a catalog access token. It uses that token to retrieve
-the Relationship View during configuration and refresh.
-The application client takes no part in it.
+The Grant Issuer signs a JWT on its own behalf and exchanges it
+for a catalog access token. It uses that token to retrieve the
+Relationship View during configuration and refresh. The client
+that presents the JAG takes no part in retrieval.
 
 ~~~ ascii-art
 Grant Issuer                         Resource Authorization Server
@@ -416,9 +424,11 @@ For catalog access, the servers MUST agree to require client
 authentication, DPoP binding of the signed assertion, or both
 ({{sec-cross-jwt}}).
 
-For a multi-tenant Grant Issuer, the servers use the stable,
-issuer-specific `tenant` value in {{OpenID.Enterprise}}. The account
-categories `personal` and `organization` cannot identify a tenant.
+For catalog retrieval by a multi-tenant Grant Issuer, the servers
+use the stable, issuer-specific `tenant` value in {{OpenID.Enterprise}}.
+The account categories `personal` and `organization` cannot identify
+a tenant. The grant profile determines how the grant identifies
+that same issuer tenant.
 
 The Resource Authorization Server MUST publish the following member
 in its Authorization Server Metadata {{RFC8414}}.
@@ -468,9 +478,9 @@ The following claims are REQUIRED except where indicated.
   ({{Section 3 of JWT-DPOP}}).
 
 The assertion MUST NOT include `aud_tenant` or identify a target
-tenant, application client, or end user. The signed `tenant` claim
-lets a multi-tenant Grant Issuer use one client registration across
-issuer tenants at a given Resource Authorization Server.
+tenant, application client, end user, or workload. The signed
+`tenant` claim lets a multi-tenant Grant Issuer use one client
+registration across issuer tenants at a Resource Authorization Server.
 
 For example, the following claims identify the relationship in
 {{fig-view}}.
@@ -709,8 +719,9 @@ if any of them holds.
   `authorization_details_types_supported` and omits a type that the
   entry lists.
 
-* The Resource Authorization Server does not support the grant types
-  needed to redeem grants described by the entry ({{jwt-composition}}).
+* The Resource Authorization Server lacks a grant type required to
+  redeem a grant permitted by the entry ({{profiles}}), even if
+  only an optional binding needs it.
 
 A Resource Authorization Server that publishes
 `authorization_grant_profiles_supported` MUST list the profile of every
@@ -813,60 +824,81 @@ active approval for an entry in the installed view. It MUST NOT
 fall back to manual configuration if the view is empty, has expired,
 or cannot be refreshed.
 
-The Grant Issuer uses the request and local configuration to select
-one eligible target tenant from the installed view. It MUST NOT
-infer the tenant from the issuer identifier's form or the number
-of tenants listed.
+The Grant Issuer determines the applicable profile from the issuance
+context and trusted configuration. It MUST use only entries for that
+exact profile. Failure to find an approved entry MUST NOT cause a
+switch to a different profile.
 
-If the request names several resources, the Grant Issuer MUST
+The Grant Issuer selects one eligible target tenant from the
+installed view under the profile's rules. It MUST NOT infer the
+tenant from the issuer identifier's form or the number of tenants
+listed.
+
+If an issuance request names several resources, the Grant Issuer MUST
 select one of them or decline issuance. It MUST use exactly one
 usable entry with an active approval for the selected tenant, profile,
 and resource. Local policy chooses among eligible entries.
 
 Where the profile permits, the Grant Issuer MAY grant a subset of
-the requested values, omitting any outside the approval. If the
-request omits an item required by the entry or approval, the Grant
-Issuer MUST skip that entry unless both the profile and local policy
-permit adding the item.
+the requested values, omitting any outside the approval. If an
+item required by the entry or approval was not requested, the
+Grant Issuer MUST skip that entry unless both the profile and local
+policy permit supplying the item.
 
 The grant MUST satisfy the profile, entry, approval, and local
 policies on clients, subjects, consent, and claim release. The Grant
 Issuer evaluates each authorization details object in full.
 
-The grant MUST identify the Grant Issuer and its issuer tenant, if
-any. It MUST have the Resource Authorization Server as its sole
-audience and the entry's resource as its sole protected resource.
-It MUST convey the selected `tenant_id` as the target tenant if
-present and omit the target tenant otherwise. The Grant Issuer MUST
-bind a grant only to a key or certificate whose possession the
-client has demonstrated.
+The grant MUST identify the Grant Issuer and have the Resource
+Authorization Server as its sole audience. The profile MUST enable
+the Resource Authorization Server to determine the relationship,
+target tenant, and single approved resource from the signed grant
+and trusted configuration. The server MUST reject ambiguous grants
+and requests to redeem a grant for a different tenant or resource.
+The Grant Issuer MUST bind a grant only to a key or certificate
+whose possession the presenter has demonstrated.
 
-# Identity Assertion JWT Authorization Grant {#id-jag}
+# JWT Authorization Grant Profiles {#profiles}
 
-A specification that applies the catalog to another grant profile
-defines the following:
+A profile mapping defines how to use the catalog with a JAG.
+Support for one mapping does not imply support for another, even
+when both use the same JWT type. A mapping specifies the following.
 
-* the identifier used in `profile` and, for JWT grants, the `typ` value;
+* the `profile` URI and how the recipient distinguishes the grant,
+  including its protected `typ` value when applicable;
+* the issuer, subject, presenter, and any client identifier;
+* how both servers determine the tenants and resource, and how
+  the grant conveys each supported entry input;
+* reserved claims, how each binding method is represented and when
+  it is required, and the metadata checks for redemption;
+* any additional constraints on the profile and, if it defines an
+  issuance protocol, how to refuse a request.
 
-* how a grant conveys its issuer, issuer tenant, target tenant, and
-  each entry input; entries for the profile omit any input it cannot
-  convey;
+The Resource Authorization Server MUST omit unsupported inputs
+from entries. The Grant Issuer MUST skip an entry if it contains
+an input defined in {{entry}} that the profile cannot convey.
+The entry MUST NOT list reserved claims in `claims`. The Grant
+Issuer MUST NOT include any other claim unless the entry lists it
+and its release is approved. The profile governs the values of
+reserved claims.
 
-* the reserved claims;
+The following mappings use `iss` for the Grant Issuer's issuer
+identifier and `aud` for the Resource Authorization Server's issuer
+identifier. Both reserve `iss`, `sub`, `aud`, `iat`, `exp`, `nbf`,
+`jti`, and `scope`. Selected scope tokens form the space-separated
+`scope` claim. For both mappings, the Resource Authorization Server
+MUST publish `grant_types_supported` in its metadata. If omitted,
+the default in {{Section 2 of RFC8414}} supports neither mapping.
 
-* how a grant represents each binding method and when binding is
-  required; and
-
-* the metadata checks for redemption, the selection of the target
-  tenant and client identifier, and the error when no approved entry
-  permits a request.
-
-This section defines them for ID-JAG.
+## Identity Assertion JWT Authorization Grant {#id-jag}
 
 For the `urn:ietf:params:oauth:grant-profile:id-jag` profile, the
 Grant Issuer is the IdP Authorization Server in {{ID-JAG}}. The
 ID-JAG issuance and redemption rules apply with the additional
 constraints in {{processing}}.
+The subject is the end user. The client obtains the ID-JAG on the
+end user's behalf. Retrieval by the Grant Issuer is separate from
+client discovery under {{Section 9.7 of ID-JAG}}.
 
 The IdP Authorization Server selects the issuer and target tenants
 under {{Section 6.4 of ID-JAG}} and obtains the client's identifier
@@ -903,11 +935,14 @@ object in full. If the request omits `scope`, a predefined default
 scope ({{Section 3.3 of RFC6749}}) can satisfy a requirement under
 {{issuing}}.
 
-## Mapping an Entry to Claims {#jwt-reserved}
+### Mapping an Entry to Claims {#jwt-reserved}
 
 The JWT has the protected `typ` value `oauth-id-jag+jwt`. The
 following claims carry the catalog inputs, using the encodings in
-{{Section 3.1 of ID-JAG}}.
+{{Section 3.1 of ID-JAG}}. The IdP Authorization Server MUST include
+the entry's single resource and MUST include `aud_tenant` exactly
+when the selected tenant has a `tenant_id` ({{relationship-view}}).
+This narrows the tenant rules of {{Section 4.4.1 of ID-JAG}}.
 
 | Catalog value | ID-JAG claim |
 | --- | --- |
@@ -920,11 +955,9 @@ following claims carry the catalog inputs, using the encodings in
 | Grant binding | `cnf` ({{Section 9.11 of ID-JAG}}) |
 {: title="Catalog Inputs in an ID-JAG"}
 
-The claims in this table and `sub`, `client_id`, `jti`, `iat`, `exp`,
-`nbf`, and `act` are reserved. The entry MUST NOT list them in
-`claims`. The IdP Authorization Server MUST NOT include any other
-claim unless the entry lists it and its release is approved. This
-includes `email`, `aud_sub`, `auth_time`, `acr`, and `amr`.
+This mapping also reserves the claims in the table, `client_id`,
+and `act`. Claims subject to approval include `email`, `aud_sub`,
+`auth_time`, `acr`, and `amr`.
 {{Section 3.1 of ID-JAG}} recommends `email` or `aud_sub`. A Resource
 Authorization Server that uses either for subject resolution lists
 it so that the administrator can review its disclosure to the client.
@@ -946,15 +979,9 @@ as doing so could yield an unbound grant.
 Resource Authorization Servers that accept
 DPoP-bound ID-JAGs SHOULD list `dpop` in the applicable entries.
 
-## Grant Types {#jwt-composition}
+### Grant Types {#jwt-composition}
 
-The Resource Authorization Server MUST publish `grant_types_supported`
-in its metadata. If omitted, the default in {{Section 2 of RFC8414}}
-includes neither JWT grant type, so no ID-JAG entry is usable.
-
-A missing grant type makes the whole entry unusable under
-{{composition}}, even if only an optional binding needs it. An entry
-listing `dpop` requires
+An entry listing `dpop` requires
 `urn:ietf:params:oauth:grant-type:jwt-dpop`
 ({{Section 4.1 of JWT-DPOP}}). An entry permitting an unbound or
 certificate-bound grant requires
@@ -962,7 +989,7 @@ certificate-bound grant requires
 `authorization_grant_profiles_supported` also requires the bearer
 grant type ({{Section 7.2 of ID-JAG}}).
 
-## Example Grant {#example-grant}
+### Example Grant {#example-grant}
 
 The administrator approves only `messages.read` for `customer-acme`
 under revision `1` in {{fig-view}}. The assistant requests both
@@ -992,10 +1019,94 @@ The assistant cannot obtain `messages.write` under this approval.
 The application can still deny read access, for example if the
 employee's account has been disabled.
 
+## Workload Authorization Grant {#wag}
+
+For `urn:ietf:params:oauth:grant-profile:wag`, the Grant Issuer is
+the Workload Identity Provider in {{WAG}}. The Agent acts on its
+own behalf and presents a grant with protected `typ`
+`oauth-wag+jwt`. Its `sub` identifies
+the Agent within the matched provider registration. Catalog
+retrieval credentials belong to the provider. The Resource
+Authorization Server MUST NOT require a client registration per
+Agent ({{Section 5 of WAG}}).
+
+The provider selects the tenant and resource from the intended
+access and its configuration. If no approved entry permits issuance,
+it MUST NOT issue the WAG. {{WAG}} leaves issuance to the provider.
+Redemption uses the error rules in {{Section 7 of WAG}}.
+
+### Tenant and Resource Selection {#wag-target}
+
+Where providers share an issuer identifier, the servers MUST
+agree which provider registration corresponds to
+`grant_issuer.tenant`. The grant MUST carry the claim and value
+from that registration ({{Section 6.3 of WAG}}). The claim name
+is reserved.
+
+In {{Section 5 of WAG}}, the Agent can request a resource at
+redemption. For catalog use the servers MUST agree in advance how
+to restrict the grant to the approved target ({{issuing}}).
+This mapping adds the following constraints to {{WAG}}. The
+provider MUST include each applicable value as a signed claim
+unless the matched registration fixes that value for the lifetime
+of the grant.
+
+* the selected `tenant_id`, when present, as `aud_tenant`;
+* the entry's `resource` as a single `resource` URI string.
+
+The Resource Authorization Server MUST reject a WAG with a missing
+required claim or conflicting target information as `invalid_grant`.
+It MUST reject a token request for a different resource with
+`invalid_target` and restrict the access token to the determined
+resource even if the request omits `resource`.
+
+### Entry Inputs {#wag-inputs}
+
+This mapping supports `scope` and `claims`. It also reserves
+`tenant`, `aud_tenant`, and `resource`. A claim such as `roles`
+needs approval. The `nickname` claim, if approved, is for display only
+({{Section 5.1 of WAG}}).
+
+This mapping uses bearer grants. Entries MUST omit
+`authorization_details`, `sub_id`, and `grant_binding`. The claims
+`authorization_details`, `sub_id`, `cnf`, `client_id`, and `act`
+MUST NOT appear in the grant or be listed in `claims`.
+Redemption requires `urn:ietf:params:oauth:grant-type:jwt-bearer`
+in `grant_types_supported` ({{Section 8 of WAG}}).
+An extension requiring a bound WAG needs a distinct profile
+identifier and mapping ({{profiles}}).
+
+### Example Entry {#wag-example}
+
+The following entry could appear alongside the ID-JAG
+entry in {{fig-view}}. The provider can issue a WAG for reading
+messages only after separate approval of this entry.
+
+~~~ json
+{
+  "id": "monitor",
+  "revision": "1",
+  "profile": "urn:ietf:params:oauth:grant-profile:wag",
+  "resource": "https://api.example/messages",
+  "scope": {
+    "requirement": "required",
+    "values": [{"scope": "messages.read"}]
+  },
+  "claims": [{"claim": "roles"}]
+}
+~~~
+{: #fig-wag title="Messages API Entry for a Monitoring Agent"}
+
+Suppose the registration fixes the target tenant as `customer-acme`
+but permits several APIs. The provider can omit `aud_tenant` and
+must include `"resource": "https://api.example/messages"` in the
+WAG. The Agent cannot redeem it for a different API by changing
+the token request.
+
 # Security Considerations {#security}
 
 The security considerations of {{RFC7521}}, {{RFC7523}}, {{RFC8725}},
-{{RFC9700}}, and {{ID-JAG}} apply.
+{{RFC9700}}, and the applicable grant profile apply.
 
 ## Enforcement and Stale Configuration {#sec-stale}
 
@@ -1041,14 +1152,21 @@ the identifiers on which an approval will depend.
 
 A catalog access assertion can have the same `iss`, `sub`, and `aud`
 as a JWT client assertion. The Resource Authorization Server MUST
-apply mutually exclusive validation rules for these JWTs and ID-JAGs
-({{Section 3.12 of RFC8725}}). The Grant Issuer SHOULD use a separate
-key for client assertions.
+apply mutually exclusive validation rules for catalog access
+assertions, client assertions, and each kind of grant it accepts
+({{Section 3.12 of RFC8725}}). When profiles share a JWT type,
+the server MUST enforce the profile agreed for the transaction
+even if the grant would pass a less restrictive profile.
+The Grant Issuer SHOULD use a separate key for client assertions.
 
 Replay detection cannot prevent the first use of a stolen assertion.
 Requiring client authentication or a DPoP-bound assertion ensures
 that possession of the assertion alone is insufficient to obtain a
 catalog access token.
+
+Protecting catalog retrieval does not bind the grants described
+by the catalog. Anyone who obtains a bearer WAG may be able to
+redeem it. See {{Section 10 of WAG}}.
 
 ## Response Integrity and External References {#sec-external}
 
@@ -1079,7 +1197,7 @@ relationship to the operator of another server.
 A claim released in a grant can be visible to the client before
 redemption. Administrators should approve only the claims and
 subject identifiers needed for the intended use. The privacy
-considerations of {{ID-JAG}} also apply.
+considerations of the applicable grant profile also apply.
 
 # IANA Considerations {#iana}
 
@@ -1264,9 +1382,12 @@ The RFC Editor is asked to remove this appendix before publication.
 
 -02
 
-* Narrow the draft to ID-JAG and the OAuth retrieval protocol, with
-  one running example. Remove the extension framework, supporting
-  metadata, rationale, and example appendices.
+* Define common rules for JWT authorization grant profiles and add
+  a WAG mapping alongside ID-JAG. Require each profile to preserve
+  the approved tenant and resource at redemption.
+
+* Retain the OAuth retrieval protocol. Remove the extension framework,
+  supporting metadata, rationale, and example appendices.
 
 * Drop Grant Issuer checks of Protected Resource Metadata
   ([issue #32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
