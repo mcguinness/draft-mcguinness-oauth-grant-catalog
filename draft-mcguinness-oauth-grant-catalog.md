@@ -762,7 +762,8 @@ An administrator of the Grant Issuer approves all or part of an entry
 for one target tenant. The Grant Issuer MUST restrict approval and
 catalog-based issuance to the tenants and profiles agreed under
 {{as-metadata}}. Listing a tenant or profile cannot establish that
-agreement.
+agreement. Removing a tenant or profile from the agreement ends all
+approvals that depend on it. Restoring it requires fresh approval.
 
 Approval MUST preserve every requirement
 but can exclude optional items, restrict methods or formats, or
@@ -1273,6 +1274,7 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Restrict catalog use to agreed tenants and profiles. Require a
   change to that agreement before reverting to manual configuration.
+  Removing a tenant or profile from the agreement ends its approvals.
 
 * Ignore media type parameters when validating a view.
 
