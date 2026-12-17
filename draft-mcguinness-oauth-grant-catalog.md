@@ -1156,8 +1156,9 @@ as a JWT client assertion. The Resource Authorization Server MUST
 apply mutually exclusive validation rules for catalog access
 assertions, client assertions, and each kind of grant it accepts
 ({{Section 3.12 of RFC8725}}). When profiles share a JWT type,
-the server MUST enforce the profile agreed for the transaction
-even if the grant would pass a less restrictive profile.
+the server MUST enforce the profile agreed for the grant's
+relationship ({{as-metadata}}) even if the grant would pass a less
+restrictive profile.
 The Grant Issuer SHOULD use a separate key for client assertions.
 
 Replay detection cannot prevent the first use of a stolen assertion.
