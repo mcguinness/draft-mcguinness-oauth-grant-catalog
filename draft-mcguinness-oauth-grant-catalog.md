@@ -1043,7 +1043,8 @@ Where providers share an issuer identifier, the servers MUST
 agree which provider registration corresponds to
 `grant_issuer.tenant`. The grant MUST carry the claim and value
 from that registration ({{Section 6.3 of WAG}}). The claim name
-is reserved.
+is reserved, so the Grant Issuer MUST recheck entries against it
+({{validation}}) whenever the agreed claim changes.
 
 In {{Section 5 of WAG}}, the Agent can request a resource at
 redemption. For catalog use the servers MUST agree in advance which
