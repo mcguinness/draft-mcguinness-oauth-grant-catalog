@@ -102,7 +102,8 @@ Table of Contents
      6.2.  Workload Authorization Grant
        6.2.1.  Tenant and Resource Selection
        6.2.2.  Entry Inputs
-       6.2.3.  Example Entry
+       6.2.3.  Example Entry and Grant
+     6.3.  Other Grant Profiles
    7.  Security Considerations
      7.1.  Enforcement and Stale Configuration
      7.2.  Tenant Isolation
@@ -155,6 +156,12 @@ Table of Contents
    Authorization Grant (WAG) [WAG] from a monitoring agent acting on its
    own behalf.  Access to the same API under that profile requires a
    separate entry and approval.
+
+   Once the issuing server activates catalog-based issuance for a
+   profile, the catalog governs issuance for that profile.  If the
+   issuing server cannot refresh the catalog within a locally configured
+   maximum age, issuance for activated profiles stops until a refresh
+   succeeds.
 
    The catalog supplies configuration.  Each server still decides
    whether to authorize a particular request.  Client registration,
@@ -735,16 +742,17 @@ Table of Contents
 
 5.3.  Activation and Refresh
 
-   Before the first installation, the Grant Issuer MAY stage a validated
-   view for review and approval while continuing to use its existing
-   configuration.  A staged view cannot authorize issuance.  Installing
-   the first view activates catalog-based issuance for all agreed
-   profiles in that relationship (Section 5.5).  Without prior
-   approvals, issuance for those profiles stops until an administrator
-   approves entries.
+   The Grant Issuer activates catalog-based issuance separately for each
+   agreed profile in a relationship (Section 5.5).  Activating one
+   profile does not activate another.  Before activating a profile, the
+   Grant Issuer MAY review and approve that profile's entries in a
+   staged or installed view while continuing to use its existing
+   configuration for that profile.  A staged view cannot authorize
+   issuance.  Without prior approvals, issuance for an activated profile
+   stops until an administrator approves entries.
 
-   After activation, the Grant Issuer MUST NOT resume manual issuance
-   for a profile unless both servers explicitly agree outside this
+   After activating a profile, the Grant Issuer MUST NOT resume manual
+   issuance for it unless both servers explicitly agree outside this
    protocol to end catalog use for that profile in the relationship.
 
    The Grant Issuer MUST configure a finite maximum age for each
@@ -759,13 +767,13 @@ Table of Contents
    installed view remains installed after expiry.  A successful HTTP 304
    confirmation (Section 4.6) resets its age even after expiry.
 
-   At activation the Grant Issuer MUST install the latest validated view
-   as a whole and apply only matching approvals (Section 5.4).
-   Thereafter, each new validated view MUST replace the installed view
-   in full without waiting for approval of new entries.  An empty view
-   withdraws all target tenants.  A failed request, interrupted
-   response, or rejected view MUST NOT change the installed view or
-   reset its age.
+   When it first activates a profile in a relationship, the Grant Issuer
+   MUST install the latest validated view as a whole and apply only
+   matching approvals (Section 5.4).  Thereafter, each new validated
+   view MUST replace the installed view in full without waiting for
+   approval of new entries.  An empty view withdraws all target tenants.
+   A failed request, interrupted response, or rejected view MUST NOT
+   change the installed view or reset its age.
 
    The Grant Issuer SHOULD refresh periodically and after administrative
    changes to the relationship.
@@ -782,6 +790,9 @@ Table of Contents
    Approval MUST preserve every requirement but can exclude optional
    items, restrict methods or formats, or require optional inputs.
    Local policy can limit approval to specific clients or subjects.
+   Approving a claim, authorization details type, or subject identifier
+   format does not approve every value it can carry.  The Grant Issuer
+   applies its policies to the values in each grant (Section 5.5).
 
    The Grant Issuer records the relationship, target tenant (including
    an absent tenant_id), catalog id, entry id, revision, the entry's
@@ -830,11 +841,11 @@ Table of Contents
 
 5.5.  Issuing a Grant
 
-   Once the Grant Issuer installs a view, it MUST NOT issue a grant for
-   an agreed profile (Section 4.1) in that relationship without an
-   active approval for an entry in the installed view.  It MUST NOT fall
-   back to manual configuration if the view is empty, has expired, or
-   cannot be refreshed.
+   Once the Grant Issuer activates a profile (Section 5.3), it MUST NOT
+   issue a grant for that profile in that relationship without an active
+   approval for an entry in the installed view.  It MUST NOT fall back
+   to manual configuration if the view is empty, has expired, or cannot
+   be refreshed.
 
    The Grant Issuer determines the applicable profile from the issuance
    context and trusted configuration.  It MUST use only entries for that
@@ -874,21 +885,9 @@ Table of Contents
 
    A profile mapping defines how to use the catalog with a JAG.  Support
    for one mapping does not imply support for another, even when both
-   use the same JWT type.  A mapping specifies the following.
-
-   *  the profile URI and how the recipient distinguishes the grant,
-      including its protected typ value when applicable;
-
-   *  the issuer, subject, presenter, and any client identifier;
-
-   *  how both servers determine the tenants and resource, and how the
-      grant conveys each supported entry input;
-
-   *  reserved claims, how each binding method is represented and when
-      it is required, and the metadata checks for redemption;
-
-   *  any additional constraints on the profile and, if it defines an
-      issuance protocol, how to refuse a request.
+   use the same JWT type.  This section defines common rules and
+   mappings for ID-JAG and WAG.  Section 6.3 lists what a mapping for
+   another profile specifies.
 
    The Resource Authorization Server MUST omit unsupported inputs from
    entries.  The Grant Issuer MUST skip an entry if it contains an input
@@ -916,9 +915,10 @@ Table of Contents
 
    The IdP Authorization Server selects the issuer and target tenants
    under Section 6.4 of [ID-JAG] and obtains the client's identifier at
-   the Resource Authorization Server under Section 5.1 of [ID-JAG].  A
-   relationship-wide entry does not establish eligibility for an
-   individual client.
+   the Resource Authorization Server under Section 5.1 of [ID-JAG].  If
+   it cannot select an eligible target tenant, it MUST return
+   invalid_target.  A relationship-wide entry does not establish
+   eligibility for an individual client.
 
    The IdP Authorization Server processes the Token Exchange request
    [RFC8693] under Section 4.3.3 of [ID-JAG].  Before selecting a
@@ -940,6 +940,12 @@ Table of Contents
    its own sources when local policy permits their release.  Otherwise
    it skips the entry.  For example, the write entry in Figure 2
    requires the IdP to supply department.
+
+   If the request includes scope, the IdP Authorization Server MUST skip
+   an entry under which it can grant none of the requested scope values,
+   because the response cannot report an empty granted scope
+   (Section 4.3.4 of [ID-JAG]).  If this leaves no resource it can
+   grant, it returns invalid_target (Section 4.3.3 of [ID-JAG]).
 
    Within the approval, the IdP Authorization Server MAY grant a subset
    of the requested scopes and MAY modify, filter, or omit authorization
@@ -1064,24 +1070,23 @@ Table of Contents
    Where providers share an issuer identifier, the servers MUST agree
    which provider registration corresponds to grant_issuer.tenant.  The
    grant MUST carry the claim and value from that registration
-   (Section 6.3 of [WAG]).  The claim name is reserved.
+   (Section 6.3 of [WAG]).  The claim name is reserved, so the Grant
+   Issuer MUST recheck entries against it (Section 5.1) whenever the
+   agreed claim changes.
 
    In Section 5 of [WAG], the Agent can request a resource at
-   redemption.  For catalog use the servers MUST agree in advance which
-   of the following values the matched registration fixes for the
-   lifetime of the grant (Section 5.5).  This mapping adds a constraint
-   to [WAG]: the provider MUST include every applicable value that the
-   registration does not fix as a signed claim.
-
-   *  the selected tenant_id, when present, as aud_tenant;
-
-   *  the entry's resource as a single resource URI string.
+   redemption.  To meet Section 5.5, this mapping adds two constraints
+   to [WAG].  The provider MUST include the entry's resource as a single
+   resource URI string.  It MUST include the selected tenant_id, when
+   present, as aud_tenant unless the servers have agreed in advance that
+   the matched registration fixes the target tenant for the lifetime of
+   the grant.
 
    The Resource Authorization Server MUST reject a WAG with a missing
    required claim or conflicting target information as invalid_grant.
    It MUST reject a token request for a different resource with
-   invalid_target and restrict the access token to the determined
-   resource even if the request omits resource.
+   invalid_target and restrict the access token to the grant's resource
+   even if the request omits resource.
 
 6.2.2.  Entry Inputs
 
@@ -1096,9 +1101,9 @@ Table of Contents
    appear in the grant or be listed in claims.  Redemption requires
    urn:ietf:params:oauth:grant-type:jwt-bearer in grant_types_supported
    (Section 8 of [WAG]).  An extension requiring a bound WAG needs a
-   distinct profile identifier and mapping (Section 6).
+   distinct profile identifier and mapping (Section 6.3).
 
-6.2.3.  Example Entry
+6.2.3.  Example Entry and Grant
 
    The following entry could appear alongside the ID-JAG entry in
    Figure 1.  The provider can issue a WAG for reading messages only
@@ -1118,11 +1123,48 @@ Table of Contents
 
             Figure 4: Messages API Entry for a Monitoring Agent
 
-   Suppose the registration fixes the target tenant as customer-acme but
-   permits several APIs.  The provider can omit aud_tenant and must
-   include "resource": "https://api.example/messages" in the WAG.  The
-   Agent cannot redeem it for a different API by changing the token
-   request.
+   Suppose the provider shares its issuer identifier with others and
+   uses tenant to tell them apart, and the servers have agreed that its
+   registration fixes the target tenant as customer-acme.  After
+   approval of monitor, the provider issues a WAG with protected typ
+   oauth-wag+jwt and the following claims.  It omits aud_tenant and
+   client_id.
+
+   {
+     "iss": "https://idp.example/",
+     "tenant": "org-acme",
+     "sub": "agent-7f3d",
+     "aud": "https://ras.example/",
+     "resource": "https://api.example/messages",
+     "scope": "messages.read",
+     "roles": ["message-monitor"],
+     "iat": 1788897700,
+     "exp": 1788898000,
+     "jti": "grant-789"
+   }
+
+               Figure 5: WAG Claims for the Monitoring Agent
+
+   The Agent cannot redeem this WAG for a different API by changing the
+   token request.
+
+6.3.  Other Grant Profiles
+
+   A mapping for another JAG profile specifies the following.
+
+   *  the profile URI and how the recipient distinguishes the grant,
+      including its protected typ value when applicable;
+
+   *  the issuer, subject, presenter, and any client identifier;
+
+   *  how both servers determine the tenants and resource, and how the
+      grant conveys each supported entry input;
+
+   *  reserved claims, how each binding method is represented and when
+      it is required, and the metadata checks for redemption;
+
+   *  any additional constraints on the profile and, if it defines an
+      issuance protocol, how to refuse a request.
 
 7.  Security Considerations
 
@@ -1175,9 +1217,11 @@ Table of Contents
    JWT client assertion.  The Resource Authorization Server MUST apply
    mutually exclusive validation rules for catalog access assertions,
    client assertions, and each kind of grant it accepts (Section 3.12 of
-   [RFC8725]).  When profiles share a JWT type, the server MUST enforce
-   the profile agreed for the grant's relationship (Section 4.1) even if
-   the grant would pass a less restrictive profile.  The Grant Issuer
+   [RFC8725]).  The Resource Authorization Server MUST determine the
+   applicable profile from trusted configuration and the validated grant
+   context, and MUST reject a grant if it cannot determine the profile
+   unambiguously.  The absence of a required claim or binding MUST NOT
+   cause it to select a less restrictive profile.  The Grant Issuer
    SHOULD use a separate key for client assertions.
 
    Replay detection cannot prevent the first use of a stolen assertion.
@@ -1214,6 +1258,11 @@ Table of Contents
    to stored views and logs to those who manage the corresponding
    relationship.  Retrieving a URI from the view may disclose the
    relationship to the operator of another server.
+
+   An aliases subject identifier (Section 3.2.8 of [RFC9493]) can carry
+   several identifiers for the same subject, such as an email address
+   and a telephone number.  The Grant Issuer applies its release policy
+   to each of them.
 
    A claim released in a grant can be visible to the client before
    redemption.  Administrators should approve only the claims and
@@ -1565,9 +1614,9 @@ Document History
    *  Require client authentication, a DPoP-bound assertion, or both
       when requesting a catalog access token.
 
-   *  Require approved catalog entries for the agreed profiles once a
-      view is installed.  Allow review and approval before activation.
-      Require a local maximum age and stop issuance at expiry.
+   *  Require approved catalog entries for each profile once it is
+      activated.  Allow review and approval before activating each
+      profile.  Require a local maximum age and stop issuance at expiry.
 
    *  Check current Authorization Server Metadata on every retrieval,
       including HTTP 304, and recheck entries when metadata changes.
@@ -1575,9 +1624,12 @@ Document History
 
    *  Change the error from access_denied to invalid_target when an
       authorized client and end user cannot obtain a grant for any
-      requested resource.  Retain access_denied when no active ID-JAG
-      approval for the selected tenant permits the client to act for the
-      end user.
+      requested resource.  Retain access_denied when the selected tenant
+      has active ID-JAG approvals but none permits the client to act for
+      the end user.
+
+   *  Skip an entry under which an ID-JAG would grant none of the
+      requested scope values.
 
    *  Limit revision conflict checks to active and suspended approvals
       in the same relationship.
