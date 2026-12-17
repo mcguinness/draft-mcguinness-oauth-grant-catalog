@@ -940,7 +940,8 @@ scope ({{Section 3.3 of RFC6749}}) can satisfy a requirement under
 The JWT has the protected `typ` value `oauth-id-jag+jwt`. The
 following claims carry the catalog inputs, using the encodings in
 {{Section 3.1 of ID-JAG}}. The IdP Authorization Server MUST include
-the entry's single resource and MUST include `aud_tenant` exactly
+the entry's single resource. It MUST include `tenant` exactly when
+the view's `grant_issuer` has `tenant`, and `aud_tenant` exactly
 when the selected tenant has a `tenant_id` ({{relationship-view}}).
 This narrows the tenant rules of {{Section 4.4.1 of ID-JAG}}.
 
