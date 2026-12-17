@@ -768,7 +768,10 @@ approvals that depend on it. Restoring it requires fresh approval.
 Approval MUST preserve every requirement
 but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
-clients or subjects.
+clients or subjects. Approving a claim, authorization details type,
+or subject identifier format does not approve every value it can
+carry. The Grant Issuer applies its policies to the values in each
+grant ({{issuing}}).
 
 The Grant Issuer records the relationship, target tenant (including
 an absent `tenant_id`), catalog `id`, entry `id`, `revision`, the
