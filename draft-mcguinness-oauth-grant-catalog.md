@@ -623,9 +623,9 @@ The server SHOULD supply a strong entity tag and support
 of the view currently staged or installed for that endpoint and
 relationship. An HTTP 304 (Not Modified) response confirms the view
 whose tag the request carried, but only if the Grant Issuer obtains
-current metadata ({{composition}}). The Grant Issuer MUST discard a
-response if a retrieval started later for the same relationship has
-already succeeded ({{activation}}).
+current metadata ({{composition}}). The Grant Issuer MUST NOT have
+more than one catalog retrieval in progress for the same
+relationship.
 
 ## Errors {#errors}
 
@@ -1285,7 +1285,7 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Check current Authorization Server Metadata on every retrieval,
   including HTTP 304, and recheck entries when metadata changes.
-  Discard superseded responses.
+  Allow one retrieval at a time for each relationship.
 
 * Change the error from `access_denied` to `invalid_target` when an
   authorized client and end user cannot obtain a grant for any
