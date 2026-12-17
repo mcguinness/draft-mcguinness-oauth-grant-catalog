@@ -1087,6 +1087,11 @@ access to stored views and logs to those who manage the corresponding
 relationship. Retrieving a URI from the view may disclose the
 relationship to the operator of another server.
 
+An `aliases` subject identifier ({{Section 3.2.8 of RFC9493}}) can
+carry several identifiers for the same subject, such as an email
+address and a telephone number. The Grant Issuer applies its release
+policy to each of them.
+
 A claim released in a grant can be visible to the client before
 redemption. Administrators should approve only the claims and
 subject identifiers needed for the intended use. The privacy
