@@ -117,6 +117,11 @@ checks for changes. The client requests and redeems grants under
 {{ID-JAG}} with the additional constraints in {{id-jag}}.
 {: #overview}
 
+After activation, the catalog governs issuance for the agreed
+profiles. If the issuing server cannot refresh the catalog within a
+locally configured maximum age, issuance for those profiles stops
+until a refresh succeeds.
+
 The catalog supplies configuration. Each server still decides whether
 to authorize a particular request. Client registration, mapping client
 and subject identifiers between servers, and establishing trust are
@@ -768,7 +773,10 @@ approvals that depend on it. Restoring it requires fresh approval.
 Approval MUST preserve every requirement
 but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
-clients or subjects.
+clients or subjects. Approving a claim, authorization details type,
+or subject identifier format does not approve every value it can
+carry. The Grant Issuer applies its policies to the values in each
+grant ({{issuing}}).
 
 The Grant Issuer records the relationship, target tenant (including
 an absent `tenant_id`), catalog `id`, entry `id`, `revision`, the
@@ -871,6 +879,8 @@ constraints in {{processing}}.
 The IdP Authorization Server selects the issuer and target tenants
 under {{Section 6.4 of ID-JAG}} and obtains the client's identifier
 at the Resource Authorization Server under {{Section 5.1 of ID-JAG}}.
+If it cannot select an eligible target tenant, it MUST return
+`invalid_target`.
 A relationship-wide entry does not establish eligibility for an
 individual client.
 {: #clients}
@@ -895,6 +905,12 @@ The IdP Authorization Server supplies required claims and `sub_id`
 from its own sources when local policy permits their release.
 Otherwise it skips the entry. For example, the `write` entry in
 {{fig-alternatives}} requires the IdP to supply `department`.
+
+If the request includes `scope`, the IdP Authorization Server MUST
+skip an entry under which it can grant none of the requested scope
+values, because the response cannot report an empty granted scope
+({{Section 4.3.4 of ID-JAG}}). If this leaves no resource it can
+grant, it returns `invalid_target` ({{Section 4.3.3 of ID-JAG}}).
 
 Within the approval, the IdP Authorization Server MAY grant a subset
 of the requested scopes and MAY modify, filter, or omit authorization
@@ -1075,6 +1091,11 @@ which claims a service requests. The Grant Issuer SHOULD restrict
 access to stored views and logs to those who manage the corresponding
 relationship. Retrieving a URI from the view may disclose the
 relationship to the operator of another server.
+
+An `aliases` subject identifier ({{Section 3.2.8 of RFC9493}}) can
+carry several identifiers for the same subject, such as an email
+address and a telephone number. The Grant Issuer applies its release
+policy to each of them.
 
 A claim released in a grant can be visible to the client before
 redemption. Administrators should approve only the claims and
@@ -1292,9 +1313,12 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Change the error from `access_denied` to `invalid_target` when an
   authorized client and end user cannot obtain a grant for any
-  requested resource. Retain `access_denied` when no active ID-JAG
-  approval for the selected tenant permits the client to act for the
-  end user.
+  requested resource. Retain `access_denied` when the selected tenant
+  has active ID-JAG approvals but none permits the client to act for
+  the end user.
+
+* Skip an entry under which an ID-JAG would grant none of the
+  requested scope values.
 
 * Limit revision conflict checks to active and suspended approvals
   in the same relationship.
