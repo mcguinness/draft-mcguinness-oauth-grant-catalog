@@ -881,7 +881,8 @@ resource, it MUST return `access_denied` if the subject token is
 valid but the client or end user lacks authorization for the target
 Resource Authorization Server ({{Section 4.3.4.3 of ID-JAG}}).
 This includes the case where the selected target tenant has active
-ID-JAG approvals but all exclude the client ({{installation}}).
+ID-JAG approvals but none permits the client to act for the end
+user ({{installation}}).
 
 For an authorized client and end user, the IdP Authorization Server
 MUST return `invalid_target` if it cannot grant any requested resource
@@ -1291,8 +1292,9 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Change the error from `access_denied` to `invalid_target` when an
   authorized client and end user cannot obtain a grant for any
-  requested resource. Retain `access_denied` when all active ID-JAG
-  approvals for the selected tenant exclude the client.
+  requested resource. Retain `access_denied` when no active ID-JAG
+  approval for the selected tenant permits the client to act for the
+  end user.
 
 * Limit revision conflict checks to active and suspended approvals
   in the same relationship.
