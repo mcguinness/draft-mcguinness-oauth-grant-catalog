@@ -873,17 +873,9 @@ whose possession the presenter has demonstrated.
 
 A profile mapping defines how to use the catalog with a JAG.
 Support for one mapping does not imply support for another, even
-when both use the same JWT type. A mapping specifies the following.
-
-* the `profile` URI and how the recipient distinguishes the grant,
-  including its protected `typ` value when applicable;
-* the issuer, subject, presenter, and any client identifier;
-* how both servers determine the tenants and resource, and how
-  the grant conveys each supported entry input;
-* reserved claims, how each binding method is represented and when
-  it is required, and the metadata checks for redemption;
-* any additional constraints on the profile and, if it defines an
-  issuance protocol, how to refuse a request.
+when both use the same JWT type. This section defines common rules
+and mappings for ID-JAG and WAG. {{other-profiles}} lists what a
+mapping for another profile specifies.
 
 The Resource Authorization Server MUST omit unsupported inputs
 from entries. The Grant Issuer MUST skip an entry if it contains
@@ -1093,7 +1085,7 @@ MUST NOT appear in the grant or be listed in `claims`.
 Redemption requires `urn:ietf:params:oauth:grant-type:jwt-bearer`
 in `grant_types_supported` ({{Section 8 of WAG}}).
 An extension requiring a bound WAG needs a distinct profile
-identifier and mapping ({{profiles}}).
+identifier and mapping ({{other-profiles}}).
 
 ### Example Entry and Grant {#wag-example}
 
@@ -1141,6 +1133,20 @@ approval of `monitor`, the provider issues a WAG with protected
 
 The Agent cannot redeem this WAG for a different API by changing
 the token request.
+
+## Other Grant Profiles {#other-profiles}
+
+A mapping for another JAG profile specifies the following.
+
+* the `profile` URI and how the recipient distinguishes the grant,
+  including its protected `typ` value when applicable;
+* the issuer, subject, presenter, and any client identifier;
+* how both servers determine the tenants and resource, and how
+  the grant conveys each supported entry input;
+* reserved claims, how each binding method is represented and when
+  it is required, and the metadata checks for redemption;
+* any additional constraints on the profile and, if it defines an
+  issuance protocol, how to refuse a request.
 
 # Security Considerations {#security}
 
