@@ -2351,7 +2351,8 @@ scope (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="rel
 <p id="section-6.1.1-1">The JWT has the protected <code>typ</code> value <code>oauth-id-jag+jwt</code>. The
 following claims carry the catalog inputs, using the encodings in
 <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-3.1" class="relref">Section 3.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. The IdP Authorization Server <span class="bcp14">MUST</span> include
-the entry's single resource and <span class="bcp14">MUST</span> include <code>aud_tenant</code> exactly
+the entry's single resource. It <span class="bcp14">MUST</span> include <code>tenant</code> exactly when
+the view's <code>grant_issuer</code> has <code>tenant</code>, and <code>aud_tenant</code> exactly
 when the selected tenant has a <code>tenant_id</code> (<a href="#relationship-view" class="auto internal xref">Section 3.1</a>).
 This narrows the tenant rules of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-6.1.1-1" class="pilcrow">¶</a></p>
 <span id="name-catalog-inputs-in-an-id-jag"></span><table class="center" id="table-2">
@@ -2496,12 +2497,13 @@ the Workload Identity Provider in <span>[<a href="#WAG" class="cite xref">WAG</a
 own behalf and presents a grant with protected <code>typ</code>
           <code>oauth-wag+jwt</code>. Its <code>sub</code> identifies
 the Agent within the matched provider registration. Catalog
-retrieval credentials belong to the provider. The Resource
-Authorization Server <span class="bcp14">MUST NOT</span> require a client registration per
-Agent (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-5" class="relref">Section 5</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>).<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+retrieval credentials belong to the provider. <span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-5" class="relref">Section 5</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>
+forbids requiring a client registration per Agent.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
 <p id="section-6.2-2">The provider selects the tenant and resource from the intended
-access and its configuration. If no approved entry permits issuance,
-it <span class="bcp14">MUST NOT</span> issue the WAG. <span>[<a href="#WAG" class="cite xref">WAG</a>]</span> leaves issuance to the provider.
+access and its configuration. The intended access takes the place
+of the issuance request in <a href="#issuing" class="auto internal xref">Section 5.5</a>. If no approved entry permits
+issuance, it <span class="bcp14">MUST NOT</span> issue the WAG. <span>[<a href="#WAG" class="cite xref">WAG</a>]</span> leaves issuance to the
+provider.
 Redemption uses the error rules in <span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-7" class="relref">Section 7</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>.<a href="#section-6.2-2" class="pilcrow">¶</a></p>
 <div id="wag-target">
 <section id="section-6.2.1">
@@ -2514,12 +2516,11 @@ agree which provider registration corresponds to
 from that registration (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-6.3" class="relref">Section 6.3</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>). The claim name
 is reserved.<a href="#section-6.2.1-1" class="pilcrow">¶</a></p>
 <p id="section-6.2.1-2">In <span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-5" class="relref">Section 5</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>, the Agent can request a resource at
-redemption. For catalog use the servers <span class="bcp14">MUST</span> agree in advance how
-to restrict the grant to the approved target (<a href="#issuing" class="auto internal xref">Section 5.5</a>).
-This mapping adds the following constraints to <span>[<a href="#WAG" class="cite xref">WAG</a>]</span>. The
-provider <span class="bcp14">MUST</span> include each applicable value as a signed claim
-unless the matched registration fixes that value for the lifetime
-of the grant.<a href="#section-6.2.1-2" class="pilcrow">¶</a></p>
+redemption. For catalog use the servers <span class="bcp14">MUST</span> agree in advance which
+of the following values the matched registration fixes for the
+lifetime of the grant (<a href="#issuing" class="auto internal xref">Section 5.5</a>). This mapping adds a constraint
+to <span>[<a href="#WAG" class="cite xref">WAG</a>]</span>: the provider <span class="bcp14">MUST</span> include every applicable value that
+the registration does not fix as a signed claim.<a href="#section-6.2.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.2.1-3.1">
               <p id="section-6.2.1-3.1.1">the selected <code>tenant_id</code>, when present, as <code>aud_tenant</code>;<a href="#section-6.2.1-3.1.1" class="pilcrow">¶</a></p>
@@ -2656,8 +2657,9 @@ as a JWT client assertion. The Resource Authorization Server <span class="bcp14"
 apply mutually exclusive validation rules for catalog access
 assertions, client assertions, and each kind of grant it accepts
 (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>). When profiles share a JWT type,
-the server <span class="bcp14">MUST</span> enforce the profile agreed for the transaction
-even if the grant would pass a less restrictive profile.
+the server <span class="bcp14">MUST</span> enforce the profile agreed for the grant's
+relationship (<a href="#as-metadata" class="auto internal xref">Section 4.1</a>) even if the grant would pass a less
+restrictive profile.
 The Grant Issuer <span class="bcp14">SHOULD</span> use a separate key for client assertions.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 <p id="section-7.3-2">Replay detection cannot prevent the first use of a stolen assertion.
 Requiring client authentication or a DPoP-bound assertion ensures
