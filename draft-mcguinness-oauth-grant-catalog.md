@@ -1155,10 +1155,11 @@ A catalog access assertion can have the same `iss`, `sub`, and `aud`
 as a JWT client assertion. The Resource Authorization Server MUST
 apply mutually exclusive validation rules for catalog access
 assertions, client assertions, and each kind of grant it accepts
-({{Section 3.12 of RFC8725}}). When profiles share a JWT type,
-the server MUST enforce the profile agreed for the grant's
-relationship ({{as-metadata}}) even if the grant would pass a less
-restrictive profile.
+({{Section 3.12 of RFC8725}}). The Resource Authorization Server
+MUST determine the applicable profile from trusted configuration and
+the validated grant context, and MUST reject a grant if it cannot
+determine the profile unambiguously. The absence of a required claim
+or binding MUST NOT cause it to select a less restrictive profile.
 The Grant Issuer SHOULD use a separate key for client assertions.
 
 Replay detection cannot prevent the first use of a stolen assertion.
