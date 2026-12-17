@@ -1027,9 +1027,8 @@ the Workload Identity Provider in {{WAG}}. The Agent acts on its
 own behalf and presents a grant with protected `typ`
 `oauth-wag+jwt`. Its `sub` identifies
 the Agent within the matched provider registration. Catalog
-retrieval credentials belong to the provider. The Resource
-Authorization Server MUST NOT require a client registration per
-Agent ({{Section 5 of WAG}}).
+retrieval credentials belong to the provider. {{Section 5 of WAG}}
+forbids requiring a client registration per Agent.
 
 The provider selects the tenant and resource from the intended
 access and its configuration. The intended access takes the place
