@@ -1340,10 +1340,14 @@ before activating catalog-based issuance. The issuing server then
 checks for changes. The client requests and redeems grants under
 <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> with the additional constraints in <a href="#id-jag" class="auto internal xref">Section 6</a>.<a href="#section-1-4" class="pilcrow">¶</a></p>
 </div>
-<p id="section-1-5">The catalog supplies configuration. Each server still decides whether
+<p id="section-1-5">After activation, the catalog governs issuance for the agreed
+profiles. If the issuing server cannot refresh the catalog within a
+locally configured maximum age, issuance for those profiles stops
+until a refresh succeeds.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">The catalog supplies configuration. Each server still decides whether
 to authorize a particular request. Client registration, mapping client
 and subject identifiers between servers, and establishing trust are
-outside the scope of this specification.<a href="#section-1-5" class="pilcrow">¶</a></p>
+outside the scope of this specification.<a href="#section-1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions">
@@ -2128,7 +2132,10 @@ approvals that depend on it. Restoring it requires fresh approval.<a href="#sect
 <p id="section-5.4-2">Approval <span class="bcp14">MUST</span> preserve every requirement
 but can exclude optional items, restrict methods or formats, or
 require optional inputs. Local policy can limit approval to specific
-clients or subjects.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+clients or subjects. Approving a claim, authorization details type,
+or subject identifier format does not approve every value it can
+carry. The Grant Issuer applies its policies to the values in each
+grant (<a href="#issuing" class="auto internal xref">Section 5.5</a>).<a href="#section-5.4-2" class="pilcrow">¶</a></p>
 <p id="section-5.4-3">The Grant Issuer records the relationship, target tenant (including
 an absent <code>tenant_id</code>), catalog <code>id</code>, entry <code>id</code>, <code>revision</code>, the
 entry's rules, and approved values with each approval.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
@@ -2263,6 +2270,8 @@ constraints in <a href="#processing" class="auto internal xref">Section 5</a>.<a
 <p id="section-6-5">The IdP Authorization Server selects the issuer and target tenants
 under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-6.4" class="relref">Section 6.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> and obtains the client's identifier
 at the Resource Authorization Server under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-5.1" class="relref">Section 5.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.
+If it cannot select an eligible target tenant, it <span class="bcp14">MUST</span> return
+<code>invalid_target</code>.
 A relationship-wide entry does not establish eligibility for an
 individual client.<a href="#section-6-5" class="pilcrow">¶</a></p>
 </div>
@@ -2284,12 +2293,17 @@ or return <code>invalid_target</code>.<a href="#section-6-7" class="pilcrow">¶<
 from its own sources when local policy permits their release.
 Otherwise it skips the entry. For example, the <code>write</code> entry in
 <a href="#fig-alternatives" class="auto internal xref">Figure 2</a> requires the IdP to supply <code>department</code>.<a href="#section-6-8" class="pilcrow">¶</a></p>
-<p id="section-6-9">Within the approval, the IdP Authorization Server <span class="bcp14">MAY</span> grant a subset
+<p id="section-6-9">If the request includes <code>scope</code>, the IdP Authorization Server <span class="bcp14">MUST</span>
+skip an entry under which it can grant none of the requested scope
+values, because the response cannot report an empty granted scope
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). If this leaves no resource it can
+grant, it returns <code>invalid_target</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-6-9" class="pilcrow">¶</a></p>
+<p id="section-6-10">Within the approval, the IdP Authorization Server <span class="bcp14">MAY</span> grant a subset
 of the requested scopes and <span class="bcp14">MAY</span> modify, filter, or omit authorization
 details under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. It evaluates each resulting
 object in full. If the request omits <code>scope</code>, a predefined default
 scope (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) can satisfy a requirement under
-<a href="#issuing" class="auto internal xref">Section 5.5</a>.<a href="#section-6-9" class="pilcrow">¶</a></p>
+<a href="#issuing" class="auto internal xref">Section 5.5</a>.<a href="#section-6-10" class="pilcrow">¶</a></p>
 <div id="jwt-reserved">
 <section id="section-6.1">
         <h3 id="name-mapping-an-entry-to-claims">
@@ -2537,10 +2551,14 @@ which claims a service requests. The Grant Issuer <span class="bcp14">SHOULD</sp
 access to stored views and logs to those who manage the corresponding
 relationship. Retrieving a URI from the view may disclose the
 relationship to the operator of another server.<a href="#section-8-1" class="pilcrow">¶</a></p>
-<p id="section-8-2">A claim released in a grant can be visible to the client before
+<p id="section-8-2">An <code>aliases</code> subject identifier (<span><a href="https://rfc-editor.org/rfc/rfc9493#section-3.2.8" class="relref">Section 3.2.8</a> of [<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>) can
+carry several identifiers for the same subject, such as an email
+address and a telephone number. The Grant Issuer applies its release
+policy to each of them.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-3">A claim released in a grant can be visible to the client before
 redemption. Administrators should approve only the claims and
 subject identifiers needed for the intended use. The privacy
-considerations of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> also apply.<a href="#section-8-2" class="pilcrow">¶</a></p>
+considerations of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> also apply.<a href="#section-8-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana">
@@ -3044,18 +3062,22 @@ Allow one retrieval at a time for each relationship.<a href="#appendix-B-3.7.1" 
         <li class="normal" id="appendix-B-3.8">
           <p id="appendix-B-3.8.1">Change the error from <code>access_denied</code> to <code>invalid_target</code> when an
 authorized client and end user cannot obtain a grant for any
-requested resource. Retain <code>access_denied</code> when no active ID-JAG
-approval for the selected tenant permits the client to act for the
-end user.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
+requested resource. Retain <code>access_denied</code> when the selected tenant
+has active ID-JAG approvals but none permits the client to act for
+the end user.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.9">
-          <p id="appendix-B-3.9.1">Limit revision conflict checks to active and suspended approvals
-in the same relationship.<a href="#appendix-B-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.9.1">Skip an entry under which an ID-JAG would grant none of the
+requested scope values.<a href="#appendix-B-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.10">
-          <p id="appendix-B-3.10.1">Require fresh approval after withdrawal of a tenant, catalog
+          <p id="appendix-B-3.10.1">Limit revision conflict checks to active and suspended approvals
+in the same relationship.<a href="#appendix-B-3.10.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.11">
+          <p id="appendix-B-3.11.1">Require fresh approval after withdrawal of a tenant, catalog
 reference, or entry, or a revision change in a well-formed entry.
-A malformed entry suspends approval.<a href="#appendix-B-3.10.1" class="pilcrow">¶</a></p>
+A malformed entry suspends approval.<a href="#appendix-B-3.11.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-B-4">-01<a href="#appendix-B-4" class="pilcrow">¶</a></p>
