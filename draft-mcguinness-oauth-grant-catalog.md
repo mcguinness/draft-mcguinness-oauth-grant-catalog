@@ -1066,20 +1066,18 @@ is reserved, so the Grant Issuer MUST recheck entries against it
 ({{validation}}) whenever the agreed claim changes.
 
 In {{Section 5 of WAG}}, the Agent can request a resource at
-redemption. For catalog use the servers MUST agree in advance which
-of the following values the matched registration fixes for the
-lifetime of the grant ({{issuing}}). This mapping adds a constraint
-to {{WAG}}: the provider MUST include every applicable value that
-the registration does not fix as a signed claim.
-
-* the selected `tenant_id`, when present, as `aud_tenant`;
-* the entry's `resource` as a single `resource` URI string.
+redemption. To meet {{issuing}}, this mapping adds two constraints
+to {{WAG}}. The provider MUST include the entry's `resource` as a
+single `resource` URI string. It MUST include the selected
+`tenant_id`, when present, as `aud_tenant` unless the servers have
+agreed in advance that the matched registration fixes the target
+tenant for the lifetime of the grant.
 
 The Resource Authorization Server MUST reject a WAG with a missing
 required claim or conflicting target information as `invalid_grant`.
 It MUST reject a token request for a different resource with
-`invalid_target` and restrict the access token to the determined
-resource even if the request omits `resource`.
+`invalid_target` and restrict the access token to the grant's
+`resource` even if the request omits `resource`.
 
 ### Entry Inputs {#wag-inputs}
 
