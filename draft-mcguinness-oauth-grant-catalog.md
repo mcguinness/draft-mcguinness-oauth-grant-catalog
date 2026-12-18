@@ -433,9 +433,10 @@ a DPoP-bound catalog access assertion, or both ({{sec-cross-jwt}}).
 
 For a multi-tenant Grant Issuer, the servers identify the issuer
 tenant during retrieval by the stable, issuer-specific `tenant` value
-defined in {{OpenID.Enterprise}}. The account categories `personal`
-and `organization` cannot identify a tenant. Each grant profile
-specifies how to identify the same tenant in a grant.
+defined in Section 2.2 of {{OpenID.Enterprise}}. The account
+categories `personal` and `organization` cannot identify a tenant.
+Each grant profile specifies how to identify the same tenant in a
+grant.
 
 The Resource Authorization Server MUST publish the following member
 in its Authorization Server Metadata {{RFC8414}}.
