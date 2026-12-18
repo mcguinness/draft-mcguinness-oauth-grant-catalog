@@ -129,43 +129,55 @@ Table of Contents
 
    An authorization server can accept JWT authorization grants [RFC7523]
    issued by another party.  To issue a grant, the issuer needs to know
-   which protected resources, scopes, authorization details, claims, and
-   key binding methods the server accepts.
+   which target tenants, protected resources, scopes, authorization
+   details, claims, subject identifier formats, and grant binding
+   methods the server accepts.
 
-   These requirements can vary by issuer, tenant, and grant profile.
-   OAuth Authorization Server Metadata [RFC8414] and Protected Resource
-   Metadata [RFC9728] describe public capabilities.  Publishing
-   relationship-specific requirements in this metadata could disclose
-   trust relationships (Section 9.7 of [ID-JAG]).
+   An administrator at the issuer typically copies these values from
+   documentation, and a mistake or later change surfaces only when the
+   authorization server rejects a grant.  These requirements can vary by
+   issuer, tenant, and grant profile.  OAuth Authorization Server
+   Metadata [RFC8414] and Protected Resource Metadata [RFC9728] describe
+   public capabilities.  Publishing relationship-specific requirements
+   in this metadata could disclose trust relationships (Section 9.7 of
+   [ID-JAG]).
 
-   This specification defines an OAuth Authorization Grant Catalog.  The
-   authorization server makes a catalog available to each trusted issuer
-   over OAuth.  The catalog identifies the eligible target tenants and
-   describes the grants the server accepts from that issuer.  Each entry
-   describes one way to issue a grant for one protected resource under
-   one grant profile.
+   This specification defines an OAuth Authorization Grant Catalog.
+   Each trusted issuer retrieves, over OAuth, a view of the catalogs the
+   authorization server offers it.  The view identifies the eligible
+   target tenants, and each tenant's catalog describes the grants the
+   server accepts from that issuer.  Each entry describes one way to
+   issue a grant for one protected resource under one grant profile.
 
-   An administrator at the issuer decides which entries to approve for
-   each target tenant.  For example, the server might accept grants for
-   both read and write access to a Messages API.  The administrator can
-   approve read access alone.  Publishing an entry does not authorize a
-   client to obtain a grant or oblige the server to redeem one.
+   An administrator at the issuer decides which entries, or which parts
+   of an entry, to approve for each target tenant.  For example, the
+   server might accept grants for both read and write access to a
+   Messages API.  The administrator can approve read access alone.
+   Neither publishing nor approving an entry authorizes a client to
+   obtain a grant or obliges the server to redeem one.
 
    The issuer activates catalog-based issuance separately for each
-   profile.  Once a profile is activated, every grant for that profile
-   and relationship requires an approved entry.  The issuer refreshes
-   the catalog to detect changes.  If the catalog reaches its locally
-   configured maximum age, issuance for activated profiles stops until a
-   refresh succeeds.
+   profile, replacing any manual configuration for that profile.  Once a
+   profile is activated, every grant for that profile and relationship
+   requires an approved entry.  The issuer refreshes the view to detect
+   changes.  If the view reaches its locally configured maximum age,
+   issuance for activated profiles stops until a refresh succeeds.  A
+   withdrawn entry therefore stays in use no longer than that age, even
+   if the issuer cannot reach the server.
 
    This specification defines mappings for Identity Assertion JWT
    Authorization Grants (ID-JAGs) [ID-JAG] and Workload Authorization
-   Grants (WAGs) [WAG].  Other JWT authorization grant profiles can
+   Grants (WAGs) [WAG].  A mapping defines how an approved entry becomes
+   claims in a grant and what the authorization server checks when a
+   client redeems the grant.  Other JWT authorization grant profiles can
    define additional mappings.
 
    Establishing trust, registering clients, and mapping client and
    subject identifiers between servers are outside the scope of this
    specification.
+
+   The rest of this document calls the issuer the Grant Issuer and the
+   authorization server the Resource Authorization Server.
 
 2.  Conventions and Terminology
 
@@ -210,11 +222,12 @@ Table of Contents
    Each eligible target tenant references one catalog in the
    Relationship View.  Several tenants can share a catalog.
 
-   In the Messages API example, an enterprise wants an assistant to read
-   messages on behalf of its employees.  The enterprise's identity
-   provider (IdP) issues an ID-JAG to the assistant.  The assistant
-   redeems the grant at the application's authorization server for an
-   access token to call the API.
+   In the Messages API example, an enterprise uses a messaging
+   application and wants an assistant to read messages on behalf of its
+   employees.  The enterprise's identity provider (IdP) issues an ID-JAG
+   to the assistant.  The assistant redeems the grant at the
+   application's authorization server for an access token to call the
+   API.
 
 3.1.  Relationship View
 
@@ -257,9 +270,9 @@ Table of Contents
    strings for administrators.  These strings do not affect issuance.
 
    In Figure 1, the enterprise is org-acme at the IdP and customer-acme
-   at the application.  The grant can include messages.read,
-   messages.write, or both.  The API requires key binding using
-   Demonstrating Proof of Possession (DPoP) [RFC9449].
+   at the application.  The entry permits messages.read, messages.write,
+   or both.  The entry requires grant binding using Demonstrating Proof
+   of Possession (DPoP) [RFC9449].
 
    {
      "authorization_server": "https://ras.example/",
