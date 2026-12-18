@@ -1009,12 +1009,12 @@ An entry without `grant_binding` cannot satisfy that request. Resource
 Authorization Servers that accept DPoP-bound ID-JAGs SHOULD list
 `dpop` in the applicable entries.
 
-If no approved entry permits an available binding for any requested
-resource, the IdP returns `invalid_target` for an otherwise authorized
-client and end user ({{id-jag-request}}).
-The error does not identify the missing binding. Clients SHOULD NOT
-automatically retry without the proof, as doing so could yield an
-unbound grant.
+If the client presents a valid DPoP proof and no approved entry
+permits an available binding for any requested resource, the IdP
+returns `invalid_target` for an otherwise authorized client and end
+user ({{id-jag-request}}). The error does not identify the missing
+binding. Clients SHOULD NOT automatically retry without the proof,
+as doing so could yield an unbound grant.
 
 ### Grant Types {#jwt-composition}
 
