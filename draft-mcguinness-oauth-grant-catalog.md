@@ -111,7 +111,6 @@ the authorization server offers it. The view identifies the eligible
 target tenants, and each tenant's catalog describes the grants the
 server accepts from that issuer. Each entry describes one way to
 issue a grant for one protected resource under one grant profile.
-{: #overview}
 
 An administrator at the issuer decides which entries, or which parts
 of an entry, to approve for each target tenant. For example, the
