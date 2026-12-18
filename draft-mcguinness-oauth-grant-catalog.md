@@ -112,8 +112,9 @@ server accepts from that issuer. Each entry describes one way to
 issue a grant for one protected resource under one grant profile.
 {: #overview}
 
-An administrator at the issuer decides which entries to approve for
-each target tenant. For example, the server might accept grants for
+An administrator at the issuer decides which entries, or which parts
+of an entry, to approve for each target tenant. For example, the
+server might accept grants for
 both read and write access to a Messages API. The administrator can
 approve read access alone. Neither publishing nor approving an entry
 authorizes a client to obtain a grant or obliges the server to
