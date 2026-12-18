@@ -1078,9 +1078,12 @@ the WAG.
 When providers share an issuer identifier, the servers MUST agree
 which provider registration corresponds to `grant_issuer.tenant`.
 The WAG MUST carry the claim and value from that registration
-({{Section 6.3 of WAG}}). The claim name is reserved. Whenever the
-agreed claim changes, the provider MUST recheck entries against it
-({{validation}}).
+({{Section 6.3 of WAG}}). The agreed claim MUST be `tenant` or a
+claim that this mapping neither reserves nor prohibits ({{profiles}}
+and {{wag-inputs}}). Each server rejects a registration that names
+any other claim when the registration is configured. The claim name
+is reserved. Whenever the agreed claim changes, the provider MUST
+recheck entries against it ({{validation}}).
 
 {{Section 5 of WAG}} allows the Agent to request a resource at
 redemption. To preserve the approved target ({{issuing}}), this
