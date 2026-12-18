@@ -82,9 +82,8 @@ each tenant and protected resource. This specification defines how
 the issuer retrieves the catalog using OAuth and issues grants
 under locally approved entries, and what the authorization server
 checks when a client redeems such a grant. It defines mappings for
-Identity
-Assertion JWT Authorization Grants and Workload Authorization Grants
-and describes how to define other mappings.
+Identity Assertion JWT Authorization Grants and Workload
+Authorization Grants and describes how to define other mappings.
 
 --- middle
 
