@@ -775,8 +775,8 @@ metadata cannot add permissions to an entry.
 
 ## Activation and Refresh {#activation}
 
-The Grant Issuer activates catalog use separately for each agreed
-profile in a relationship. All profiles share one view.
+The Grant Issuer activates catalog-based issuance separately for
+each agreed profile in a relationship. All profiles share one view.
 
 **Before activation.** Until it activates a profile, the Grant Issuer
 MAY review and approve that profile's entries in a staged or
@@ -800,7 +800,7 @@ view or reset its age.
 
 The Grant Issuer MUST NOT resume manual issuance for an activated
 profile unless both servers explicitly agree outside this protocol
-to end catalog use for that profile in the relationship.
+to end catalog-based issuance for that profile in the relationship.
 
 **View lifetime.** The Grant Issuer MUST configure a finite maximum
 age for each relationship. It SHOULD choose an age no longer than
