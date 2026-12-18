@@ -113,10 +113,10 @@ behalf needs a separate entry and approval for the same API.
 {: #overview}
 
 The issuer retrieves the catalog and activates each profile separately.
-Once a profile is active, every grant for that profile and relationship
-requires an approved entry. If the issuer cannot refresh the catalog
-within its local maximum age, issuance for activated profiles stops
-until a refresh succeeds.
+Once a profile is activated, every grant for that profile and
+relationship requires an approved entry. If the issuer cannot refresh
+the catalog within its local maximum age, issuance for activated
+profiles stops until a refresh succeeds.
 
 Each server decides whether to authorize a request. Trust establishment,
 client registration, and mapping client and subject identifiers
@@ -836,7 +836,7 @@ one, avoiding an interruption in issuance.
 
 ## Issuing a Grant {#issuing}
 
-Once a profile is active, the Grant Issuer MUST NOT issue a grant
+Once a profile is activated, the Grant Issuer MUST NOT issue a grant
 for that profile in the relationship without an active approval for
 an entry in the installed view. It MUST NOT fall back to manual
 configuration if the view is empty, has expired, or cannot be refreshed.
