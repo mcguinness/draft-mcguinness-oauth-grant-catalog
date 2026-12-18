@@ -95,7 +95,10 @@ An authorization server can accept JWT authorization grants
 needs to know which protected resources, scopes, authorization
 details, claims, and key binding methods the server accepts.
 
-These requirements can vary by issuer, tenant, and grant profile.
+An administrator at the issuer typically copies these values from
+documentation, and a mistake or later change surfaces only when the
+authorization server rejects a grant. These requirements can vary
+by issuer, tenant, and grant profile.
 OAuth Authorization Server Metadata {{RFC8414}} and Protected Resource
 Metadata {{RFC9728}} describe public capabilities. Publishing
 relationship-specific requirements in this metadata could disclose
@@ -116,7 +119,8 @@ approve read access alone. Publishing an entry does not authorize a
 client to obtain a grant or oblige the server to redeem one.
 
 The issuer activates catalog-based issuance separately for each
-profile. Once a profile is activated, every grant for that profile
+profile, replacing any manual configuration for that profile.
+Once a profile is activated, every grant for that profile
 and relationship requires an approved entry. The issuer refreshes
 the view to detect changes. If the view reaches its locally
 configured maximum age, issuance for activated profiles stops until
