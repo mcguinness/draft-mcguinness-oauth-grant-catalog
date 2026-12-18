@@ -1466,8 +1466,9 @@ The RFC Editor is asked to remove this appendix before publication.
 * Define common rules for JWT authorization grant profiles and add
   a WAG mapping alongside ID-JAG. Require each profile to preserve
   the approved tenant and resource at redemption. Require the Resource
-  Authorization Server to determine each grant's profile without
-  selecting a less restrictive one.
+  Authorization Server to reject a grant whose profile is ambiguous,
+  and not to fall back to a less restrictive profile when a required
+  claim or binding is missing.
 
 * Keep the OAuth retrieval protocol. Remove the extension framework,
   supporting metadata, and the rationale and example appendices.
