@@ -182,11 +182,12 @@ Relationship View
 Each eligible target tenant references one catalog in the
 Relationship View. Several tenants can share a catalog.
 
-In the Messages API example, an enterprise wants an assistant to
-read messages on behalf of its employees. The enterprise's identity
-provider (IdP) issues an ID-JAG to the assistant. The assistant
-redeems the grant at the application's authorization server for
-an access token to call the API.
+In the Messages API example, an enterprise uses a messaging
+application and wants an assistant to read messages on behalf of
+its employees. The enterprise's identity provider (IdP) issues an
+ID-JAG to the assistant. The assistant redeems the grant at the
+application's authorization server for an access token to call the
+API.
 
 ## Relationship View {#relationship-view}
 
