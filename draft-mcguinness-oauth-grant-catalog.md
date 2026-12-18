@@ -1514,6 +1514,9 @@ The RFC Editor is asked to remove this appendix before publication.
   does not identify the tenant, and allow an object without it only
   as the sole tenant object.
 
+* Require the Resource Authorization Server to obtain the Grant
+  Issuer's agreement before adding a target tenant.
+
 * Ignore media type parameters when validating a view.
 
 * Require client authentication, a DPoP-bound assertion, or both
@@ -1525,7 +1528,7 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Check current Authorization Server Metadata on every retrieval,
   including HTTP 304, and recheck entries when metadata changes.
-  Allow one retrieval at a time per relationship.
+  Limit each relationship to one retrieval at a time.
 
 * For ID-JAG, return `invalid_target` instead of `access_denied`
   when an authorized client and end user cannot obtain a grant for
@@ -1534,6 +1537,8 @@ The RFC Editor is asked to remove this appendix before publication.
   to act for the end user.
 
 * Skip entries that would grant none of the requested ID-JAG scopes.
+  Return `invalid_target` when no eligible target tenant can be
+  selected.
 
 * Limit revision conflict checks to active and suspended approvals
   in the same relationship.
