@@ -679,10 +679,11 @@ reject the view if any of the following checks fails.
    Duplicate member names anywhere, even within an entry, invalidate
    the document.
 
-2. `authorization_server` matches the configured issuer identifier
-   of the Resource Authorization Server. `grant_issuer` matches the
-   issuer and issuer tenant for which the Grant Issuer requested the
-   view, including the absence of `tenant` where applicable.
+2. The `authorization_server` member matches the configured issuer
+   identifier of the Resource Authorization Server. The `grant_issuer`
+   member matches the issuer and issuer tenant for which the Grant
+   Issuer requested the view, including the absence of `tenant` where
+   applicable.
 
 3. The document outside its entries conforms to {{relationship-view}}.
    Each entry is an object with a valid `id` unique within its catalog.
@@ -1133,11 +1134,11 @@ approval of this entry.
 ~~~
 {: #fig-wag title="Messages API Entry for a Monitoring Agent"}
 
-In this example, `tenant` distinguishes providers that share an
-issuer identifier. The servers have agreed that the registration
-fixes the target tenant as `customer-acme`. After approval of
-`monitor`, the provider issues a WAG with the following claims.
-The grant omits `aud_tenant` and `client_id`.
+In this example, the `tenant` claim distinguishes providers that
+share an issuer identifier. The servers have agreed that the
+registration fixes the target tenant as `customer-acme`. After
+approval of `monitor`, the provider issues a WAG with the following
+claims. The grant omits `aud_tenant` and `client_id`.
 
 ~~~ json
 {
