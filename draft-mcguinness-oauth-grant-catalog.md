@@ -639,10 +639,10 @@ only if the Grant Issuer obtains current metadata ({{composition}}).
 
 This protocol is designed for views with up to several thousand
 tenant objects. To reduce transfer size, the Grant Issuer SHOULD
-advertise supported content
-codings in `Accept-Encoding` {{RFC9110}}. The server SHOULD compress
-the view when the Grant Issuer accepts a coding the server supports.
-Size limits apply after decompression ({{sec-external}}).
+advertise supported content codings in `Accept-Encoding` {{RFC9110}}.
+The server SHOULD compress the view when the Grant Issuer accepts a
+coding the server supports. Size limits apply after decompression
+({{sec-external}}).
 
 ## Errors {#errors}
 
