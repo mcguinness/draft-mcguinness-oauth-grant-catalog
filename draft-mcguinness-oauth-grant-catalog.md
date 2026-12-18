@@ -256,9 +256,8 @@ access alone.
 
 ## Catalog Entry {#entry}
 
-An entry describes the grants a Resource Authorization Server
-accepts for one resource under one profile. The following four
-members are required.
+An entry describes one way to issue a grant for one resource under
+one profile. The following four members are required.
 
 `id`
 : The entry identifier ({{relationship-view}}).
