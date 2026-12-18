@@ -1212,7 +1212,7 @@ earlier grants expire avoids rejecting them.
 A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
 Issuer may never detect the expansion. Using a new scope value
-ensures that an administrator must approve the expanded access first.
+ensures that an administrator approves the expanded access first.
 
 Every revision change in a well-formed entry ends approval, even if
 the new rules appear more restrictive. An incorrect comparison could
