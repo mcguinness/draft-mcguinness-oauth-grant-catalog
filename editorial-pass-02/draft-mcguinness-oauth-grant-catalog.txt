@@ -637,11 +637,12 @@ Table of Contents
    Modified) response confirms the view identified by that tag only if
    the Grant Issuer obtains current metadata (Section 5.2).
 
-   A view can contain several thousand tenant objects.  To reduce
-   transfer size, the Grant Issuer SHOULD advertise supported content
-   codings in Accept-Encoding [RFC9110].  The server SHOULD compress the
-   view when the Grant Issuer accepts a coding the server supports.
-   Size limits apply after decompression (Section 7.4).
+   This protocol is designed for views with up to several thousand
+   tenant objects.  To reduce transfer size, the Grant Issuer SHOULD
+   advertise supported content codings in Accept-Encoding [RFC9110].
+   The server SHOULD compress the view when the Grant Issuer accepts a
+   coding the server supports.  Size limits apply after decompression
+   (Section 7.4).
 
 4.7.  Errors
 

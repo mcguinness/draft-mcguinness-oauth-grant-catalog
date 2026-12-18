@@ -2020,8 +2020,9 @@ request, the Grant Issuer <span class="bcp14">MUST</span> use only the tag of th
 staged or installed for that endpoint and relationship. An HTTP 304
 (Not Modified) response confirms the view identified by that tag
 only if the Grant Issuer obtains current metadata (<a href="#composition" class="auto internal xref">Section 5.2</a>).<a href="#section-4.6-1" class="pilcrow">¶</a></p>
-<p id="section-4.6-2">A view can contain several thousand tenant objects. To reduce
-transfer size, the Grant Issuer <span class="bcp14">SHOULD</span> advertise supported content
+<p id="section-4.6-2">This protocol is designed for views with up to several thousand
+tenant objects. To reduce transfer size, the Grant Issuer <span class="bcp14">SHOULD</span>
+advertise supported content
 codings in <code>Accept-Encoding</code> <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>. The server <span class="bcp14">SHOULD</span> compress
 the view when the Grant Issuer accepts a coding the server supports.
 Size limits apply after decompression (<a href="#sec-external" class="auto internal xref">Section 7.4</a>).<a href="#section-4.6-2" class="pilcrow">¶</a></p>
