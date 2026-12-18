@@ -140,6 +140,9 @@ Establishing trust, registering clients, and mapping client and
 subject identifiers between servers are outside the scope of this
 specification.
 
+The rest of this document calls the issuer the Grant Issuer and the
+authorization server the Resource Authorization Server.
+
 # Conventions and Terminology {#conventions}
 
 {::boilerplate bcp14-tagged}
