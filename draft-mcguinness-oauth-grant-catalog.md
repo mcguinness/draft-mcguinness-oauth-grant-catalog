@@ -425,7 +425,9 @@ Grant Issuer                         Resource Authorization Server
 
 The servers MUST agree outside this protocol on the relationship,
 the grant profiles the catalog governs, and the eligible target
-tenants. They also agree on signing key sources and algorithms. For
+tenants. They also agree on signing key sources and algorithms, and
+on when the Resource Authorization Server begins enforcing each
+profile's redemption rules ({{issuing}} and {{profiles}}). For
 catalog access, they MUST agree to require client authentication,
 a DPoP-bound catalog access assertion, or both ({{sec-cross-jwt}}).
 
@@ -1192,6 +1194,12 @@ The Resource Authorization Server MUST validate each grant and
 enforce its current policy at redemption. A client can present a
 grant after the server changes or withdraws the corresponding entry.
 
+Grants issued before the Resource Authorization Server begins
+enforcing a profile's redemption rules, such as grants issued under
+manual configuration, can lack claims that the mapping requires.
+Choosing a start after the Grant Issuer activates the profile and its
+earlier grants expire avoids rejecting them.
+
 A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
 Issuer may never detect the expansion. Using a new scope value
@@ -1211,8 +1219,9 @@ profiles in the relationship.
 
 To stop issuance sooner, the Resource Authorization Server can serve
 a view with no target tenants before ending catalog access. Issuance
-stops when the Grant Issuer installs that view or the previous view
-expires. Retrieval alone does not confirm installation.
+for activated profiles stops when the Grant Issuer installs that view
+or the previous view expires. The server cannot observe activation,
+and retrieval alone does not confirm installation.
 
 ## Tenant Isolation {#sec-tenant}
 
@@ -1488,7 +1497,9 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Limit catalog use to agreed tenants and profiles. Removing either
   from the agreement ends its approvals. Reverting to manual
-  configuration requires a change to the agreement.
+  configuration requires a change to the agreement. Add agreement on
+  when the Resource Authorization Server starts enforcing each
+  profile's redemption rules.
 
 * Require `tenant_id` exactly when the server's issuer identifier
   does not identify the tenant, and allow an object without it only
