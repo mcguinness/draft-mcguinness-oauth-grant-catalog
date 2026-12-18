@@ -98,11 +98,11 @@ grant binding methods the server accepts.
 An administrator at the issuer typically copies these values from
 documentation, and a mistake or later change surfaces only when the
 authorization server rejects a grant. These requirements can vary
-by issuer, tenant, and grant profile.
-OAuth Authorization Server Metadata {{RFC8414}} and Protected Resource
-Metadata {{RFC9728}} describe public capabilities. Publishing
-relationship-specific requirements in this metadata could disclose
-trust relationships ({{Section 9.7 of ID-JAG}}).
+by issuer, tenant, and grant profile. OAuth Authorization Server
+Metadata {{RFC8414}} and Protected Resource Metadata {{RFC9728}}
+describe public capabilities. Publishing relationship-specific
+requirements in this metadata could disclose trust relationships
+({{Section 9.7 of ID-JAG}}).
 
 This specification defines an OAuth Authorization Grant Catalog.
 Each trusted issuer retrieves, over OAuth, a view of the catalogs
@@ -113,11 +113,10 @@ issue a grant for one protected resource under one grant profile.
 
 An administrator at the issuer decides which entries, or which parts
 of an entry, to approve for each target tenant. For example, the
-server might accept grants for
-both read and write access to a Messages API. The administrator can
-approve read access alone. Neither publishing nor approving an entry
-authorizes a client to obtain a grant or obliges the server to
-redeem one.
+server might accept grants for both read and write access to a
+Messages API. The administrator can approve read access alone.
+Neither publishing nor approving an entry authorizes a client to
+obtain a grant or obliges the server to redeem one.
 
 The issuer activates catalog-based issuance separately for each
 profile, replacing any manual configuration for that profile.
@@ -986,10 +985,10 @@ Scope
   scopes. If the request includes `scope`, the IdP MUST skip an entry
   that would grant none of the requested scopes. The response cannot
   report an empty scope ({{Section 4.3.4 of ID-JAG}} and
-  {{Section 3.3 of RFC6749}}). If no resource
-  remains, the IdP returns `invalid_target`. If the request omits
-  `scope`, a predefined default scope ({{Section 3.3 of RFC6749}})
-  can satisfy a requirement in {{issuing}}.
+  {{Section 3.3 of RFC6749}}). If no resource remains, the IdP
+  returns `invalid_target`. If the request omits `scope`, a predefined
+  default scope ({{Section 3.3 of RFC6749}}) can satisfy a requirement
+  in {{issuing}}.
 
 Authorization details
 : Within the approval, the IdP MAY modify, filter, or omit authorization
@@ -1240,8 +1239,7 @@ ensures that an administrator approves the expanded access first.
 
 Every revision change in a well-formed entry ends approval, even if
 the new rules appear more restrictive. An incorrect comparison could
-otherwise allow
-access beyond what the administrator approved.
+otherwise allow access beyond what the administrator approved.
 
 A failed refresh cannot tell the Grant Issuer whether the relationship
 has ended or the server is unavailable. Ending catalog access prevents
