@@ -1364,7 +1364,8 @@ behalf needs a separate entry and approval for the same API.<a href="#section-1-
 <p id="section-1-5">The issuer retrieves the catalog and activates each profile separately.
 Once a profile is active, every grant for that profile and relationship
 requires an approved entry. If the issuer cannot refresh the catalog
-within its local maximum age, issuance stops until a refresh succeeds.<a href="#section-1-5" class="pilcrow">¶</a></p>
+within its local maximum age, issuance for activated profiles stops
+until a refresh succeeds.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <p id="section-1-6">Each server decides whether to authorize a request. Trust establishment,
 client registration, and mapping client and subject identifiers
 between servers are outside the scope of this specification.<a href="#section-1-6" class="pilcrow">¶</a></p>
@@ -1445,7 +1446,8 @@ Relationship View. Several tenants can share a catalog.<a href="#section-3-1" cl
 I-JSON <span>[<a href="#RFC7493" class="cite xref">RFC7493</a>]</span>. Implementations <span class="bcp14">MUST</span> compare identifiers and
 protocol values as strings without normalization
 (<span><a href="https://rfc-editor.org/rfc/rfc3986#section-6.2.1" class="relref">Section 6.2.1</a> of [<a href="#RFC3986" class="cite xref">RFC3986</a>]</span>). JSON <code>null</code> is invalid for every
-member defined here, even when the member is optional (<a href="#validation" class="auto internal xref">Section 5.1</a>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+member defined in this document, even when the member is optional
+(<a href="#validation" class="auto internal xref">Section 5.1</a>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <p id="section-3.1-2">The following four members are <span class="bcp14">REQUIRED</span>.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.1-3">
           <dt id="section-3.1-3.1"><code>authorization_server</code></dt>
@@ -1547,9 +1549,8 @@ access alone.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
         <h3 id="name-catalog-entry">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-catalog-entry" class="section-name selfRef">Catalog Entry</a>
         </h3>
-<p id="section-3.2-1">An entry describes the grants a Resource Authorization Server
-accepts for one resource under one profile. The following four
-members are required.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">An entry describes one way to issue a grant for one resource under
+one profile. The following four members are required.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.2-2">
           <dt id="section-3.2-2.1"><code>id</code></dt>
           <dd style="margin-left: 1.5em" id="section-3.2-2.2">
@@ -2128,8 +2129,8 @@ the view (<a href="#activation" class="auto internal xref">Section 5.3</a>).<a h
 obtains between retrievals. It takes resource identifiers from the
 catalog (<a href="#entry" class="auto internal xref">Section 3.2</a>) and does not use Protected Resource Metadata
 to determine whether an entry is usable.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
-<p id="section-5.2-3">The following checks affect only the entry. The Grant Issuer
-<span class="bcp14">MUST NOT</span> use an entry if any of these conditions holds.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">The following checks affect only the entry, not the retrieval. The
+Grant Issuer <span class="bcp14">MUST NOT</span> use an entry if any of these conditions holds.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-4.1">
             <p id="section-5.2-4.1.1"><code>authorization_grant_profiles_supported</code> is present but omits the
@@ -2161,9 +2162,10 @@ metadata cannot add permissions to an entry.<a href="#section-5.2-6" class="pilc
         </h3>
 <p id="section-5.3-1">The Grant Issuer activates catalog use separately for each agreed
 profile in a relationship. All profiles share one view.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2"><strong>Before activation.</strong> The Grant Issuer <span class="bcp14">MAY</span> review and approve
-entries in a staged or installed view while continuing to use its
-existing configuration for that profile. A staged view cannot
+<p id="section-5.3-2"><strong>Before activation.</strong> Until it activates a profile, the Grant Issuer
+<span class="bcp14">MAY</span> review and approve that profile's entries in a staged or
+installed view while continuing to use its existing configuration
+for that profile. A staged view cannot
 authorize issuance.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.3-3"><strong>At activation.</strong> When it first activates a profile in a relationship,
 the Grant Issuer <span class="bcp14">MUST</span> install the latest validated view in full and
@@ -2483,8 +2485,8 @@ the claim encodings in <span><a href="https://datatracker.ietf.org/doc/html/draf
             </tbody>
           </table>
 <p id="section-6.1.2-3">The IdP <span class="bcp14">MUST</span> include the entry's single resource. It <span class="bcp14">MUST</span> include
-<code>tenant</code> exactly when <code>grant_issuer</code> contains <code>tenant</code> and <code>aud_tenant</code>
-exactly when the selected tenant has a <code>tenant_id</code>
+<code>tenant</code> exactly when <code>grant_issuer</code> contains <code>tenant</code>, and
+<code>aud_tenant</code> exactly when the selected tenant has a <code>tenant_id</code>
 (<a href="#relationship-view" class="auto internal xref">Section 3.1</a>). This narrows the tenant rules in
 <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-6.1.2-3" class="pilcrow">¶</a></p>
 <p id="section-6.1.2-4">This mapping also reserves all claims in the table, <code>client_id</code>,
@@ -2762,14 +2764,15 @@ grant after the server changes or withdraws the corresponding entry.<a href="#se
 its name. Unless the server changes the entry's revision, the Grant
 Issuer may never detect the expansion. Using a new scope value
 ensures that an administrator must approve the expanded access first.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
-<p id="section-7.1-3">Every revision change ends approval, even if the new rules appear
-more restrictive. An incorrect comparison could otherwise allow
+<p id="section-7.1-3">Every revision change in a well-formed entry ends approval, even if
+the new rules appear more restrictive. An incorrect comparison could
+otherwise allow
 access beyond what the administrator approved.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 <p id="section-7.1-4">A failed refresh cannot tell the Grant Issuer whether the relationship
 has ended or the server is unavailable. Ending catalog access prevents
 further disclosure of the catalog but leaves the installed view in
 place. Until it expires, clients can receive claims in grants the
-server will reject. Once it expires, issuance stops for all active
+server will reject. Once it expires, issuance stops for all activated
 profiles in the relationship.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 <p id="section-7.1-5">To stop issuance sooner, the Resource Authorization Server can serve
 a view with no target tenants before ending catalog access. Issuance

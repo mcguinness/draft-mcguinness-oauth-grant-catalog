@@ -152,8 +152,8 @@ Table of Contents
    The issuer retrieves the catalog and activates each profile
    separately.  Once a profile is active, every grant for that profile
    and relationship requires an approved entry.  If the issuer cannot
-   refresh the catalog within its local maximum age, issuance stops
-   until a refresh succeeds.
+   refresh the catalog within its local maximum age, issuance for
+   activated profiles stops until a refresh succeeds.
 
    Each server decides whether to authorize a request.  Trust
    establishment, client registration, and mapping client and subject
@@ -208,8 +208,8 @@ Table of Contents
    The view is a single JSON object [RFC8259] and MUST conform to I-JSON
    [RFC7493].  Implementations MUST compare identifiers and protocol
    values as strings without normalization (Section 6.2.1 of [RFC3986]).
-   JSON null is invalid for every member defined here, even when the
-   member is optional (Section 5.1).
+   JSON null is invalid for every member defined in this document, even
+   when the member is optional (Section 5.1).
 
    The following four members are REQUIRED.
 
@@ -290,9 +290,8 @@ Table of Contents
 
 3.2.  Catalog Entry
 
-   An entry describes the grants a Resource Authorization Server accepts
-   for one resource under one profile.  The following four members are
-   required.
+   An entry describes one way to issue a grant for one resource under
+   one profile.  The following four members are required.
 
    id  The entry identifier (Section 3.1).
 
@@ -721,8 +720,8 @@ Table of Contents
    catalog (Section 3.2) and does not use Protected Resource Metadata to
    determine whether an entry is usable.
 
-   The following checks affect only the entry.  The Grant Issuer MUST
-   NOT use an entry if any of these conditions holds.
+   The following checks affect only the entry, not the retrieval.  The
+   Grant Issuer MUST NOT use an entry if any of these conditions holds.
 
    *  authorization_grant_profiles_supported is present but omits the
       entry's profile.
@@ -746,10 +745,10 @@ Table of Contents
    The Grant Issuer activates catalog use separately for each agreed
    profile in a relationship.  All profiles share one view.
 
-   *Before activation.* The Grant Issuer MAY review and approve entries
-   in a staged or installed view while continuing to use its existing
-   configuration for that profile.  A staged view cannot authorize
-   issuance.
+   *Before activation.* Until it activates a profile, the Grant Issuer
+   MAY review and approve that profile's entries in a staged or
+   installed view while continuing to use its existing configuration for
+   that profile.  A staged view cannot authorize issuance.
 
    *At activation.* When it first activates a profile in a relationship,
    the Grant Issuer MUST install the latest validated view in full and
@@ -1000,7 +999,7 @@ Table of Contents
                     Table 2: Catalog Inputs in an ID-JAG
 
    The IdP MUST include the entry's single resource.  It MUST include
-   tenant exactly when grant_issuer contains tenant and aud_tenant
+   tenant exactly when grant_issuer contains tenant, and aud_tenant
    exactly when the selected tenant has a tenant_id (Section 3.1).  This
    narrows the tenant rules in Section 4.4.1 of [ID-JAG].
 
@@ -1210,16 +1209,16 @@ Table of Contents
    Issuer may never detect the expansion.  Using a new scope value
    ensures that an administrator must approve the expanded access first.
 
-   Every revision change ends approval, even if the new rules appear
-   more restrictive.  An incorrect comparison could otherwise allow
-   access beyond what the administrator approved.
+   Every revision change in a well-formed entry ends approval, even if
+   the new rules appear more restrictive.  An incorrect comparison could
+   otherwise allow access beyond what the administrator approved.
 
    A failed refresh cannot tell the Grant Issuer whether the
    relationship has ended or the server is unavailable.  Ending catalog
    access prevents further disclosure of the catalog but leaves the
    installed view in place.  Until it expires, clients can receive
    claims in grants the server will reject.  Once it expires, issuance
-   stops for all active profiles in the relationship.
+   stops for all activated profiles in the relationship.
 
    To stop issuance sooner, the Resource Authorization Server can serve
    a view with no target tenants before ending catalog access.  Issuance
