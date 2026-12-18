@@ -482,9 +482,10 @@ The following claims are REQUIRED except where indicated.
   ({{Section 3 of JWT-DPOP}}).
 
 The assertion MUST NOT include `aud_tenant` or identify a target
-tenant, application client, end user, or workload. Signing `tenant`
-allows a Grant Issuer to use one client registration across issuer
-tenants at a Resource Authorization Server.
+tenant, application client, end user, or workload. Because the
+`tenant` claim is signed, a multi-tenant Grant Issuer can use one
+client registration across its issuer tenants at a Resource
+Authorization Server.
 
 The following example shows the claims for the relationship in
 {{fig-view}}.
