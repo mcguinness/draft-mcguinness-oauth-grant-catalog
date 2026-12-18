@@ -1092,9 +1092,10 @@ mapping adds two constraints.
   the matched registration fixes the target tenant for the lifetime
   of the grant.
 
-At redemption, the error rules in {{Section 7 of WAG}} apply. The
-Resource Authorization Server MUST reject a WAG that lacks a required
-claim or contains conflicting target information with `invalid_grant`.
+At redemption, the error rules in {{Section 7 of WAG}} apply. If a
+WAG lacks a required claim or contains conflicting target
+information, the Resource Authorization Server MUST reject it with
+`invalid_grant`.
 It MUST reject a request for a different resource with `invalid_target`
 and restrict the access token to the signed `resource` even if the
 request omits `resource`.
