@@ -754,13 +754,16 @@ profile in a relationship. All profiles share one view.
 **Before activation.** Until it activates a profile, the Grant Issuer
 MAY review and approve that profile's entries in a staged or
 installed view while continuing to use its existing configuration
-for that profile. A staged view cannot
-authorize issuance.
+for that profile. A staged view is a validated view held while no
+profile in the relationship is activated. It cannot authorize
+issuance.
 
 **At activation.** When it first activates a profile in a relationship,
-the Grant Issuer MUST install the latest validated view in full and
-apply only matching approvals ({{installation}}). Without an active
-approval, issuance for that profile stops ({{issuing}}).
+the Grant Issuer MUST install the latest unexpired validated view in
+full and apply only matching approvals ({{installation}}). If no such
+view exists, the profile remains unactivated until a retrieval
+succeeds. Without an active approval, issuance for that profile stops
+({{issuing}}).
 
 **After activation.** Each new validated view MUST replace the
 installed view in full, without waiting for approval of new entries.
