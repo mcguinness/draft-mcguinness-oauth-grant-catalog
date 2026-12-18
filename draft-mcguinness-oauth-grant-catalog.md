@@ -102,11 +102,11 @@ relationship-specific requirements in this metadata could disclose
 trust relationships ({{Section 9.7 of ID-JAG}}).
 
 This specification defines an OAuth Authorization Grant Catalog.
-The authorization server makes a catalog available to each trusted
-issuer over OAuth. The catalog identifies the eligible target tenants
-and describes the grants the server accepts from that issuer. Each
-entry describes one way to issue a grant for one protected resource
-under one grant profile.
+Each trusted issuer retrieves, over OAuth, a view of the catalogs
+the authorization server offers it. The view identifies the eligible
+target tenants, and each tenant's catalog describes the grants the
+server accepts from that issuer. Each entry describes one way to
+issue a grant for one protected resource under one grant profile.
 {: #overview}
 
 An administrator at the issuer decides which entries to approve for
@@ -118,7 +118,7 @@ client to obtain a grant or oblige the server to redeem one.
 The issuer activates catalog-based issuance separately for each
 profile. Once a profile is activated, every grant for that profile
 and relationship requires an approved entry. The issuer refreshes
-the catalog to detect changes. If the catalog reaches its locally
+the view to detect changes. If the view reaches its locally
 configured maximum age, issuance for activated profiles stops until
 a refresh succeeds.
 
