@@ -1198,6 +1198,8 @@ The security considerations of {{RFC7521}}, {{RFC7523}}, {{RFC8725}},
 The Resource Authorization Server MUST validate each grant and
 enforce its current policy at redemption. A client can present a
 grant after the server changes or withdraws the corresponding entry.
+Likewise, ending an approval does not invalidate grants already
+issued under it.
 
 Grants issued before the Resource Authorization Server begins
 enforcing a profile's redemption rules, such as grants issued under
