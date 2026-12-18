@@ -975,8 +975,8 @@ the claim encodings in {{Section 3.1 of ID-JAG}}.
 {: title="Catalog Inputs in an ID-JAG"}
 
 The IdP MUST include the entry's single resource. It MUST include
-`tenant` exactly when `grant_issuer` contains `tenant` and `aud_tenant`
-exactly when the selected tenant has a `tenant_id`
+`tenant` exactly when `grant_issuer` contains `tenant`, and
+`aud_tenant` exactly when the selected tenant has a `tenant_id`
 ({{relationship-view}}). This narrows the tenant rules in
 {{Section 4.4.1 of ID-JAG}}.
 
