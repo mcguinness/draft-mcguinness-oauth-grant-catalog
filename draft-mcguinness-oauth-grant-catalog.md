@@ -1235,7 +1235,7 @@ earlier grants expire avoids rejecting them.
 
 A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
-Issuer may never detect the expansion. Using a new scope value
+Issuer might never detect the expansion. Using a new scope value
 ensures that an administrator approves the expanded access first.
 
 Every revision change in a well-formed entry ends approval, even if
@@ -1292,7 +1292,7 @@ an attacker from obtaining a catalog access token with the assertion
 alone.
 
 Protecting catalog retrieval does not bind the grants described by
-the catalog. Anyone who obtains a bearer WAG may be able to redeem
+the catalog. Anyone who obtains a bearer WAG might be able to redeem
 it ({{Section 10 of WAG}}).
 
 ## Response Integrity and External References {#sec-external}
@@ -1301,7 +1301,7 @@ The view is unsigned. Its integrity depends on validated metadata
 and TLS server authentication. A revision provides no integrity
 guarantee. An attacker who alters a view can mislead an administrator
 into approving a grant the server never offered. Tampering cannot
-override the server's checks at redemption, but the client may
+override the server's checks at redemption, but the client might
 already have received sensitive claims.
 
 The Grant Issuer SHOULD limit response size after decompression
