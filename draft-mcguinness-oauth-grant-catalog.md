@@ -115,7 +115,8 @@ behalf needs a separate entry and approval for the same API.
 The issuer retrieves the catalog and activates each profile separately.
 Once a profile is active, every grant for that profile and relationship
 requires an approved entry. If the issuer cannot refresh the catalog
-within its local maximum age, issuance stops until a refresh succeeds.
+within its local maximum age, issuance for activated profiles stops
+until a refresh succeeds.
 
 Each server decides whether to authorize a request. Trust establishment,
 client registration, and mapping client and subject identifiers
@@ -1196,7 +1197,7 @@ A failed refresh cannot tell the Grant Issuer whether the relationship
 has ended or the server is unavailable. Ending catalog access prevents
 further disclosure of the catalog but leaves the installed view in
 place. Until it expires, clients can receive claims in grants the
-server will reject. Once it expires, issuance stops for all active
+server will reject. Once it expires, issuance stops for all activated
 profiles in the relationship.
 
 To stop issuance sooner, the Resource Authorization Server can serve
