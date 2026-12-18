@@ -113,10 +113,10 @@ behalf needs a separate entry and approval for the same API.
 {: #overview}
 
 The issuer retrieves the catalog and activates each profile separately.
-Once a profile is active, every grant for that profile and relationship
-requires an approved entry. If the issuer cannot refresh the catalog
-within its local maximum age, issuance for activated profiles stops
-until a refresh succeeds.
+Once a profile is activated, every grant for that profile and
+relationship requires an approved entry. If the issuer cannot refresh
+the catalog within its local maximum age, issuance for activated
+profiles stops until a refresh succeeds.
 
 Each server decides whether to authorize a request. Trust establishment,
 client registration, and mapping client and subject identifiers
@@ -258,7 +258,7 @@ access alone.
 ## Catalog Entry {#entry}
 
 An entry describes one way to issue a grant for one resource under
-one profile. The following four members are required.
+one profile. The following four members are REQUIRED.
 
 `id`
 : The entry identifier ({{relationship-view}}).
@@ -350,10 +350,11 @@ Within one entry, any permitted selection for one input can accompany
 any permitted selection for another. The Grant Issuer MUST NOT
 combine permissions from different entries in a single grant.
 
-Use separate entries when one input depends on another. For example,
-suppose the Messages API accepts either read or write access per
-grant and requires a `department` claim only for write access. The
-following array replaces `entries` in {{fig-view}}.
+When one input depends on another, the Resource Authorization Server
+publishes separate entries. For example, suppose the Messages API
+accepts either read or write access per grant and requires a
+`department` claim only for write access. The following array
+replaces the `entries` array in {{fig-view}}.
 
 ~~~ json
 [
@@ -482,9 +483,10 @@ The following claims are REQUIRED except where indicated.
   ({{Section 3 of JWT-DPOP}}).
 
 The assertion MUST NOT include `aud_tenant` or identify a target
-tenant, application client, end user, or workload. Signing `tenant`
-allows a Grant Issuer to use one client registration across issuer
-tenants at a Resource Authorization Server.
+tenant, application client, end user, or workload. Because the
+`tenant` claim is signed, a multi-tenant Grant Issuer can use one
+client registration across its issuer tenants at a Resource
+Authorization Server.
 
 The following example shows the claims for the relationship in
 {{fig-view}}.
@@ -637,10 +639,10 @@ only if the Grant Issuer obtains current metadata ({{composition}}).
 
 This protocol is designed for views with up to several thousand
 tenant objects. To reduce transfer size, the Grant Issuer SHOULD
-advertise supported content
-codings in `Accept-Encoding` {{RFC9110}}. The server SHOULD compress
-the view when the Grant Issuer accepts a coding the server supports.
-Size limits apply after decompression ({{sec-external}}).
+advertise supported content codings in `Accept-Encoding` {{RFC9110}}.
+The server SHOULD compress the view when the Grant Issuer accepts a
+coding the server supports. Size limits apply after decompression
+({{sec-external}}).
 
 ## Errors {#errors}
 
@@ -679,10 +681,11 @@ reject the view if any of the following checks fails.
    Duplicate member names anywhere, even within an entry, invalidate
    the document.
 
-2. `authorization_server` matches the configured issuer identifier
-   of the Resource Authorization Server. `grant_issuer` matches the
-   issuer and issuer tenant for which the Grant Issuer requested the
-   view, including the absence of `tenant` where applicable.
+2. The `authorization_server` member matches the configured issuer
+   identifier of the Resource Authorization Server. The `grant_issuer`
+   member matches the issuer and issuer tenant for which the Grant
+   Issuer requested the view, including the absence of `tenant` where
+   applicable.
 
 3. The document outside its entries conforms to {{relationship-view}}.
    Each entry is an object with a valid `id` unique within its catalog.
@@ -836,7 +839,7 @@ one, avoiding an interruption in issuance.
 
 ## Issuing a Grant {#issuing}
 
-Once a profile is active, the Grant Issuer MUST NOT issue a grant
+Once a profile is activated, the Grant Issuer MUST NOT issue a grant
 for that profile in the relationship without an active approval for
 an entry in the installed view. It MUST NOT fall back to manual
 configuration if the view is empty, has expired, or cannot be refreshed.
@@ -1028,7 +1031,7 @@ grant type ({{Section 7.2 of ID-JAG}}).
 For `customer-acme`, the administrator approves only `messages.read`
 under revision `1` in {{fig-view}}. The assistant requests both
 scopes and proves possession of its DPoP key. The IdP grants read
-access only. The ID-JAG contains these claims.
+access only. The resulting ID-JAG contains the following claims.
 
 ~~~ json
 {
@@ -1090,9 +1093,10 @@ mapping adds two constraints.
   the matched registration fixes the target tenant for the lifetime
   of the grant.
 
-At redemption, the error rules in {{Section 7 of WAG}} apply. The
-Resource Authorization Server MUST reject a WAG that lacks a required
-claim or contains conflicting target information with `invalid_grant`.
+At redemption, the error rules in {{Section 7 of WAG}} apply. If a
+WAG lacks a required claim or contains conflicting target
+information, the Resource Authorization Server MUST reject it with
+`invalid_grant`.
 It MUST reject a request for a different resource with `invalid_target`
 and restrict the access token to the signed `resource` even if the
 request omits `resource`.
@@ -1133,11 +1137,11 @@ approval of this entry.
 ~~~
 {: #fig-wag title="Messages API Entry for a Monitoring Agent"}
 
-In this example, `tenant` distinguishes providers that share an
-issuer identifier. The servers have agreed that the registration
-fixes the target tenant as `customer-acme`. After approval of
-`monitor`, the provider issues a WAG with the following claims.
-The grant omits `aud_tenant` and `client_id`.
+In this example, the `tenant` claim distinguishes providers that
+share an issuer identifier. The servers have agreed that the
+registration fixes the target tenant as `customer-acme`. After
+approval of `monitor`, the provider issues a WAG with the following
+claims. The grant omits `aud_tenant` and `client_id`.
 
 ~~~ json
 {
@@ -1461,10 +1465,13 @@ The RFC Editor is asked to remove this appendix before publication.
 
 * Define common rules for JWT authorization grant profiles and add
   a WAG mapping alongside ID-JAG. Require each profile to preserve
-  the approved tenant and resource at redemption.
+  the approved tenant and resource at redemption. Require the Resource
+  Authorization Server to reject a grant whose profile is ambiguous,
+  and not to fall back to a less restrictive profile when a required
+  claim or binding is missing.
 
-* Retain OAuth retrieval. Remove the extension framework, supporting
-  metadata, and the rationale and example appendices.
+* Keep the OAuth retrieval protocol. Remove the extension framework,
+  supporting metadata, and the rationale and example appendices.
 
 * Remove Grant Issuer checks of Protected Resource Metadata
   ([issue 32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
