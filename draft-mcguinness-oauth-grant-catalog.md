@@ -258,7 +258,7 @@ access alone.
 ## Catalog Entry {#entry}
 
 An entry describes one way to issue a grant for one resource under
-one profile. The following four members are required.
+one profile. The following four members are REQUIRED.
 
 `id`
 : The entry identifier ({{relationship-view}}).
