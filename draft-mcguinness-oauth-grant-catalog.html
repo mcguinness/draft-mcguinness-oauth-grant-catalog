@@ -11,7 +11,9 @@
 grants an authorization server accepts from a trusted issuer for
 each tenant and protected resource. This specification defines how
 the issuer retrieves the catalog using OAuth and issues grants
-under locally approved entries. It defines mappings for Identity
+under locally approved entries, and what the authorization server
+checks when a client redeems such a grant. It defines mappings for
+Identity
 Assertion JWT Authorization Grants and Workload Authorization Grants
 and describes how to define other mappings. 
     " name="description">
@@ -1090,7 +1092,9 @@ svg {
 grants an authorization server accepts from a trusted issuer for
 each tenant and protected resource. This specification defines how
 the issuer retrieves the catalog using OAuth and issues grants
-under locally approved entries. It defines mappings for Identity
+under locally approved entries, and what the authorization server
+checks when a client redeems such a grant. It defines mappings for
+Identity
 Assertion JWT Authorization Grants and Workload Authorization Grants
 and describes how to define other mappings.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
@@ -1470,10 +1474,10 @@ both values from the authenticated relationship.<a href="#section-3.1-3.4.1" cla
             <p id="section-3.1-3.6.1">An array of objects, one per eligible target tenant. Each object
 contains a required <code>grant_catalog</code> string that identifies a catalog in
 <code>grant_catalogs</code>. The Resource Authorization Server <span class="bcp14">MUST</span> include
-the target tenant identifier in <code>tenant_id</code> unless the server's
-issuer identifier alone identifies the tenant. Each <code>tenant_id</code>
-              <span class="bcp14">MUST</span> be unique. The array <span class="bcp14">MUST NOT</span> contain more than one object
-without <code>tenant_id</code>.<a href="#section-3.1-3.6.1" class="pilcrow">¶</a></p>
+the target tenant identifier in <code>tenant_id</code> if and only if the
+server's issuer identifier alone does not identify the tenant.
+Each <code>tenant_id</code> <span class="bcp14">MUST</span> be unique. An object without <code>tenant_id</code>
+              <span class="bcp14">MUST</span> be the only object in the array.<a href="#section-3.1-3.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.1-3.7"><code>grant_catalogs</code></dt>
@@ -1762,14 +1766,17 @@ Grant Issuer                         Resource Authorization Server
         </h3>
 <p id="section-4.1-1">The servers <span class="bcp14">MUST</span> agree outside this protocol on the relationship,
 the grant profiles the catalog governs, and the eligible target
-tenants. They also agree on signing key sources and algorithms. For
+tenants. They also agree on signing key sources and algorithms, and
+on when the Resource Authorization Server begins enforcing each
+profile's redemption rules (<a href="#issuing" class="auto internal xref">Section 5.5</a> and <a href="#profiles" class="auto internal xref">Section 6</a>). For
 catalog access, they <span class="bcp14">MUST</span> agree to require client authentication,
 a DPoP-bound catalog access assertion, or both (<a href="#sec-cross-jwt" class="auto internal xref">Section 7.3</a>).<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.1-2">For a multi-tenant Grant Issuer, the servers identify the issuer
 tenant during retrieval by the stable, issuer-specific <code>tenant</code> value
-defined in <span>[<a href="#OpenID.Enterprise" class="cite xref">OpenID.Enterprise</a>]</span>. The account categories <code>personal</code>
-and <code>organization</code> cannot identify a tenant. Each grant profile
-specifies how to identify the same tenant in a grant.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+defined in Section 2.2 of <span>[<a href="#OpenID.Enterprise" class="cite xref">OpenID.Enterprise</a>]</span>. The account
+categories <code>personal</code> and <code>organization</code> cannot identify a tenant.
+Each grant profile specifies how to identify the same tenant in a
+grant.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.1-3">The Resource Authorization Server <span class="bcp14">MUST</span> publish the following member
 in its Authorization Server Metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.1-4">
@@ -1970,8 +1977,8 @@ authenticated relationship and restrict it to the catalog endpoint
 and the <code>authorization_grant_catalog.read</code> scope. It <span class="bcp14">SHOULD</span> limit
 the token lifetime to a few minutes and <span class="bcp14">MUST NOT</span> issue a refresh
 token. For a DPoP-bound assertion, it <span class="bcp14">MUST</span> bind the token to the
-same key and return <code>DPoP</code> as the <code>token_type</code>
-(<span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-6" class="relref">Section 6</a> of [<a href="#JWT-DPOP" class="cite xref">JWT-DPOP</a>]</span>).<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+same key and return <code>DPoP</code> as the <code>token_type</code>. This excludes the
+bearer token that <span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-6" class="relref">Section 6</a> of [<a href="#JWT-DPOP" class="cite xref">JWT-DPOP</a>]</span> permits.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <p id="section-4.4-4">The server <span class="bcp14">MUST NOT</span> issue a token for this resource or scope except
 in response to a request under <a href="#token-request" class="auto internal xref">Section 4.3</a>. It <span class="bcp14">MUST NOT</span> accept
 a catalog access assertion for client authentication or as a grant
@@ -2169,12 +2176,15 @@ profile in a relationship. All profiles share one view.<a href="#section-5.3-1" 
 <p id="section-5.3-2"><strong>Before activation.</strong> Until it activates a profile, the Grant Issuer
 <span class="bcp14">MAY</span> review and approve that profile's entries in a staged or
 installed view while continuing to use its existing configuration
-for that profile. A staged view cannot
-authorize issuance.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+for that profile. A staged view is a validated view held while no
+profile in the relationship is activated. It cannot authorize
+issuance.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.3-3"><strong>At activation.</strong> When it first activates a profile in a relationship,
-the Grant Issuer <span class="bcp14">MUST</span> install the latest validated view in full and
-apply only matching approvals (<a href="#installation" class="auto internal xref">Section 5.4</a>). Without an active
-approval, issuance for that profile stops (<a href="#issuing" class="auto internal xref">Section 5.5</a>).<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+the Grant Issuer <span class="bcp14">MUST</span> install the latest unexpired validated view in
+full and apply only matching approvals (<a href="#installation" class="auto internal xref">Section 5.4</a>). If no such
+view exists, the profile remains unactivated until a retrieval
+succeeds. Without an active approval, issuance for that profile stops
+(<a href="#issuing" class="auto internal xref">Section 5.5</a>).<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <p id="section-5.3-4"><strong>After activation.</strong> Each new validated view <span class="bcp14">MUST</span> replace the
 installed view in full, without waiting for approval of new entries.
 An empty view withdraws all target tenants. A failed request,
@@ -2405,7 +2415,8 @@ For example, the <code>write</code> entry in <a href="#fig-alternatives" class="
               <p id="section-6.1.1-6.4.1">Within the approval, the IdP <span class="bcp14">MAY</span> grant a subset of the requested
 scopes. If the request includes <code>scope</code>, the IdP <span class="bcp14">MUST</span> skip an entry
 that would grant none of the requested scopes. The response cannot
-report an empty scope (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). If no resource
+report an empty scope (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> and
+<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). If no resource
 remains, the IdP returns <code>invalid_target</code>. If the request omits
 <code>scope</code>, a predefined default scope (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>)
 can satisfy a requirement in <a href="#issuing" class="auto internal xref">Section 5.5</a>.<a href="#section-6.1.1-6.4.1" class="pilcrow">¶</a></p>
@@ -2525,12 +2536,12 @@ requires binding the grant to the proof key or the client's certificate.
 An entry without <code>grant_binding</code> cannot satisfy that request. Resource
 Authorization Servers that accept DPoP-bound ID-JAGs <span class="bcp14">SHOULD</span> list
 <code>dpop</code> in the applicable entries.<a href="#section-6.1.3-3" class="pilcrow">¶</a></p>
-<p id="section-6.1.3-4">If no approved entry permits an available binding for any requested
-resource, the IdP returns <code>invalid_target</code> for an otherwise authorized
-client and end user (<a href="#id-jag-request" class="auto internal xref">Section 6.1.1</a>).
-The error does not identify the missing binding. Clients <span class="bcp14">SHOULD NOT</span>
-automatically retry without the proof, as doing so could yield an
-unbound grant.<a href="#section-6.1.3-4" class="pilcrow">¶</a></p>
+<p id="section-6.1.3-4">If the client presents a valid DPoP proof and no approved entry
+permits an available binding for any requested resource, the IdP
+returns <code>invalid_target</code> for an otherwise authorized client and end
+user (<a href="#id-jag-request" class="auto internal xref">Section 6.1.1</a>). The error does not identify the missing
+binding. Clients <span class="bcp14">SHOULD NOT</span> automatically retry without the proof,
+as doing so could yield an unbound grant.<a href="#section-6.1.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="jwt-composition">
@@ -2608,9 +2619,12 @@ the WAG.<a href="#section-6.2.1-1" class="pilcrow">¶</a></p>
 <p id="section-6.2.1-2">When providers share an issuer identifier, the servers <span class="bcp14">MUST</span> agree
 which provider registration corresponds to <code>grant_issuer.tenant</code>.
 The WAG <span class="bcp14">MUST</span> carry the claim and value from that registration
-(<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-6.3" class="relref">Section 6.3</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>). The claim name is reserved. Whenever the
-agreed claim changes, the provider <span class="bcp14">MUST</span> recheck entries against it
-(<a href="#validation" class="auto internal xref">Section 5.1</a>).<a href="#section-6.2.1-2" class="pilcrow">¶</a></p>
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-6.3" class="relref">Section 6.3</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>). The agreed claim <span class="bcp14">MUST</span> be <code>tenant</code> or a
+claim that this mapping neither reserves nor prohibits (<a href="#profiles" class="auto internal xref">Section 6</a>
+and <a href="#wag-inputs" class="auto internal xref">Section 6.2.2</a>). Each server rejects a registration that names
+any other claim when the registration is configured. The claim name
+is reserved. Whenever the agreed claim changes, the provider <span class="bcp14">MUST</span>
+recheck entries against it (<a href="#validation" class="auto internal xref">Section 5.1</a>).<a href="#section-6.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-6.2.1-3"><span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-5" class="relref">Section 5</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span> allows the Agent to request a resource at
 redemption. To preserve the approved target (<a href="#issuing" class="auto internal xref">Section 5.5</a>), this
 mapping adds two constraints.<a href="#section-6.2.1-3" class="pilcrow">¶</a></p>
@@ -2620,19 +2634,20 @@ mapping adds two constraints.<a href="#section-6.2.1-3" class="pilcrow">¶</a></
 a single <code>resource</code> URI string.<a href="#section-6.2.1-4.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.2.1-4.2">
-              <p id="section-6.2.1-4.2.1">If the selected tenant has a <code>tenant_id</code>, the provider <span class="bcp14">MUST</span> include
-it as <code>aud_tenant</code> unless the servers have agreed in advance that
-the matched registration fixes the target tenant for the lifetime
-of the grant.<a href="#section-6.2.1-4.2.1" class="pilcrow">¶</a></p>
+              <p id="section-6.2.1-4.2.1">If the servers have agreed in advance that the matched registration
+fixes the target tenant for the lifetime of the grant, the provider
+<span class="bcp14">MUST NOT</span> issue a WAG under that registration for any other tenant,
+and it can omit <code>aud_tenant</code>. Otherwise, if the selected tenant has
+a <code>tenant_id</code>, the provider <span class="bcp14">MUST</span> include it as <code>aud_tenant</code>.<a href="#section-6.2.1-4.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-6.2.1-5">At redemption, the error rules in <span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-7" class="relref">Section 7</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span> apply. If a
 WAG lacks a required claim or contains conflicting target
-information, the Resource Authorization Server <span class="bcp14">MUST</span> reject it with
-<code>invalid_grant</code>.
-It <span class="bcp14">MUST</span> reject a request for a different resource with <code>invalid_target</code>
-and restrict the access token to the signed <code>resource</code> even if the
-request omits <code>resource</code>.<a href="#section-6.2.1-5" class="pilcrow">¶</a></p>
+information, such as an <code>aud_tenant</code> other than the tenant the
+matched registration fixes, the Resource Authorization Server <span class="bcp14">MUST</span>
+reject it with <code>invalid_grant</code>. It <span class="bcp14">MUST</span> reject a request for a
+different resource with <code>invalid_target</code> and restrict the access
+token to the signed <code>resource</code> even if the request omits <code>resource</code>.<a href="#section-6.2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="wag-inputs">
@@ -2764,25 +2779,33 @@ an issuance protocol, how to refuse a request.<a href="#section-6.3-2.7.1" class
         </h3>
 <p id="section-7.1-1">The Resource Authorization Server <span class="bcp14">MUST</span> validate each grant and
 enforce its current policy at redemption. A client can present a
-grant after the server changes or withdraws the corresponding entry.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
-<p id="section-7.1-2">A resource can expand the operations a scope permits without changing
+grant after the server changes or withdraws the corresponding entry.
+Likewise, ending an approval does not invalidate grants already
+issued under it.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<p id="section-7.1-2">Grants issued before the Resource Authorization Server begins
+enforcing a profile's redemption rules, such as grants issued under
+manual configuration, can lack claims that the mapping requires.
+Choosing a start after the Grant Issuer activates the profile and its
+earlier grants expire avoids rejecting them.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+<p id="section-7.1-3">A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
 Issuer may never detect the expansion. Using a new scope value
-ensures that an administrator must approve the expanded access first.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
-<p id="section-7.1-3">Every revision change in a well-formed entry ends approval, even if
+ensures that an administrator approves the expanded access first.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+<p id="section-7.1-4">Every revision change in a well-formed entry ends approval, even if
 the new rules appear more restrictive. An incorrect comparison could
 otherwise allow
-access beyond what the administrator approved.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
-<p id="section-7.1-4">A failed refresh cannot tell the Grant Issuer whether the relationship
+access beyond what the administrator approved.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+<p id="section-7.1-5">A failed refresh cannot tell the Grant Issuer whether the relationship
 has ended or the server is unavailable. Ending catalog access prevents
 further disclosure of the catalog but leaves the installed view in
 place. Until it expires, clients can receive claims in grants the
 server will reject. Once it expires, issuance stops for all activated
-profiles in the relationship.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
-<p id="section-7.1-5">To stop issuance sooner, the Resource Authorization Server can serve
+profiles in the relationship.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+<p id="section-7.1-6">To stop issuance sooner, the Resource Authorization Server can serve
 a view with no target tenants before ending catalog access. Issuance
-stops when the Grant Issuer installs that view or the previous view
-expires. Retrieval alone does not confirm installation.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+for activated profiles stops when the Grant Issuer installs that view
+or the previous view expires. The server cannot observe activation,
+and retrieval alone does not confirm installation.<a href="#section-7.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-tenant">
@@ -2815,9 +2838,9 @@ client assertions, and each kind of grant it accepts
 key for client assertions.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 <p id="section-7.3-2">The Resource Authorization Server <span class="bcp14">MUST</span> determine the grant profile
 from trusted configuration and the validated grant context. It <span class="bcp14">MUST</span>
-reject a grant if it cannot determine the profile unambiguously.
-A missing required claim or binding <span class="bcp14">MUST NOT</span> cause the server to
-select a less restrictive profile.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+reject a grant with <code>invalid_grant</code> if it cannot determine the
+profile unambiguously. A missing required claim or binding <span class="bcp14">MUST NOT</span>
+cause the server to select a less restrictive profile.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
 <p id="section-7.3-3">Replay detection cannot prevent the first use of a stolen assertion.
 Requiring client authentication or a DPoP-bound assertion prevents
 an attacker from obtaining a catalog access token with the assertion
@@ -3342,55 +3365,73 @@ and not to fall back to a less restrictive profile when a required
 claim or binding is missing.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.2">
-          <p id="appendix-B-3.2.1">Keep the OAuth retrieval protocol. Remove the extension framework,
-supporting metadata, and the rationale and example appendices.<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.2.1">For WAG, require the provider to issue under a registration that
+fixes the target tenant only for that tenant, and the server to
+reject a WAG whose <code>aud_tenant</code> differs from it.<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.3">
-          <p id="appendix-B-3.3.1">Remove Grant Issuer checks of Protected Resource Metadata
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">issue 32</a>).
-Require the Resource Authorization Server to use the published
-resource identifier when available.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.3.1">Keep the OAuth retrieval protocol. Remove the extension framework,
+supporting metadata, and the rationale and example appendices.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.4">
-          <p id="appendix-B-3.4.1">Limit catalog use to agreed tenants and profiles. Removing either
-from the agreement ends its approvals. Reverting to manual
-configuration requires a change to the agreement.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.4.1">Remove Grant Issuer checks of Protected Resource Metadata
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">issue 32</a>).
+Require the Resource Authorization Server to use the published
+resource identifier when available.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.5">
-          <p id="appendix-B-3.5.1">Ignore media type parameters when validating a view.<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.5.1">Limit catalog use to agreed tenants and profiles. Removing either
+from the agreement ends its approvals. Reverting to manual
+configuration requires a change to the agreement. Add agreement on
+when the Resource Authorization Server starts enforcing each
+profile's redemption rules.<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.6">
-          <p id="appendix-B-3.6.1">Require client authentication, a DPoP-bound assertion, or both
-when requesting a catalog access token.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.6.1">Require <code>tenant_id</code> exactly when the server's issuer identifier
+does not identify the tenant, and allow an object without it only
+as the sole tenant object.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.7">
-          <p id="appendix-B-3.7.1">Allow approval before activation. Require approved entries for
-each activated profile. Require a local maximum age and stop
-issuance when the view expires.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.7.1">Require the Resource Authorization Server to obtain the Grant
+Issuer's agreement before adding a target tenant.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.8">
-          <p id="appendix-B-3.8.1">Check current Authorization Server Metadata on every retrieval,
-including HTTP 304, and recheck entries when metadata changes.
-Allow one retrieval at a time per relationship.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.8.1">Ignore media type parameters when validating a view.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.9">
-          <p id="appendix-B-3.9.1">For ID-JAG, return <code>invalid_target</code> instead of <code>access_denied</code>
+          <p id="appendix-B-3.9.1">Require client authentication, a DPoP-bound assertion, or both
+when requesting a catalog access token.<a href="#appendix-B-3.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.10">
+          <p id="appendix-B-3.10.1">Allow approval before activation. Require approved entries for
+each activated profile. Require a local maximum age and stop
+issuance when the view expires.<a href="#appendix-B-3.10.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.11">
+          <p id="appendix-B-3.11.1">Check current Authorization Server Metadata on every retrieval,
+including HTTP 304, and recheck entries when metadata changes.
+Limit each relationship to one retrieval at a time.<a href="#appendix-B-3.11.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.12">
+          <p id="appendix-B-3.12.1">For ID-JAG, return <code>invalid_target</code> instead of <code>access_denied</code>
 when an authorized client and end user cannot obtain a grant for
 any requested resource. Retain <code>access_denied</code> when the selected
 tenant has active ID-JAG approvals but none permits the client
-to act for the end user.<a href="#appendix-B-3.9.1" class="pilcrow">¶</a></p>
+to act for the end user.<a href="#appendix-B-3.12.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-B-3.10">
-          <p id="appendix-B-3.10.1">Skip entries that would grant none of the requested ID-JAG scopes.<a href="#appendix-B-3.10.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-B-3.13">
+          <p id="appendix-B-3.13.1">Skip entries that would grant none of the requested ID-JAG scopes.
+Return <code>invalid_target</code> when no eligible target tenant can be
+selected.<a href="#appendix-B-3.13.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-B-3.11">
-          <p id="appendix-B-3.11.1">Limit revision conflict checks to active and suspended approvals
-in the same relationship.<a href="#appendix-B-3.11.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-B-3.14">
+          <p id="appendix-B-3.14.1">Limit revision conflict checks to active and suspended approvals
+in the same relationship.<a href="#appendix-B-3.14.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-B-3.12">
-          <p id="appendix-B-3.12.1">Require fresh approval after withdrawal of a tenant, catalog
+        <li class="normal" id="appendix-B-3.15">
+          <p id="appendix-B-3.15.1">Require fresh approval after withdrawal of a tenant, catalog
 reference, or entry, or a revision change in a well-formed entry.
-A malformed entry suspends approval.<a href="#appendix-B-3.12.1" class="pilcrow">¶</a></p>
+A malformed entry suspends approval.<a href="#appendix-B-3.15.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-B-4">-01<a href="#appendix-B-4" class="pilcrow">¶</a></p>
