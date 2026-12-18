@@ -127,7 +127,8 @@ Once a profile is activated, every grant for that profile
 and relationship requires an approved entry. The issuer refreshes
 the view to detect changes. If the view reaches its locally
 configured maximum age, issuance for activated profiles stops until
-a refresh succeeds.
+a refresh succeeds. A withdrawn entry therefore stays in use no
+longer than that age, even if the issuer cannot reach the server.
 
 This specification defines mappings for Identity Assertion JWT
 Authorization Grants (ID-JAGs) {{ID-JAG}} and Workload Authorization
