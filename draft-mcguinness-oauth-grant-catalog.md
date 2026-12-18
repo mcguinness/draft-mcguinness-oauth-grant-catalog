@@ -230,7 +230,7 @@ catalog, and entry objects can include `display` and `description`
 strings for administrators. These strings do not affect issuance.
 
 In {{fig-view}}, the enterprise is `org-acme` at the IdP and
-`customer-acme` at the application. The grant can include
+`customer-acme` at the application. The entry permits
 `messages.read`, `messages.write`, or both. The API requires key
 binding using Demonstrating Proof of Possession (DPoP) {{RFC9449}}.
 
