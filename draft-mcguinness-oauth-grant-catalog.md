@@ -1187,8 +1187,9 @@ its name. Unless the server changes the entry's revision, the Grant
 Issuer may never detect the expansion. Using a new scope value
 ensures that an administrator must approve the expanded access first.
 
-Every revision change ends approval, even if the new rules appear
-more restrictive. An incorrect comparison could otherwise allow
+Every revision change in a well-formed entry ends approval, even if
+the new rules appear more restrictive. An incorrect comparison could
+otherwise allow
 access beyond what the administrator approved.
 
 A failed refresh cannot tell the Grant Issuer whether the relationship
