@@ -1230,8 +1230,8 @@ issued under it.
 Grants issued before the Resource Authorization Server begins
 enforcing a profile's redemption rules, such as grants issued under
 manual configuration, can lack claims that the mapping requires.
-Choosing a start after the Grant Issuer activates the profile and its
-earlier grants expire avoids rejecting them.
+Starting enforcement after the Grant Issuer activates the profile
+and its earlier grants expire avoids rejecting them.
 
 A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
