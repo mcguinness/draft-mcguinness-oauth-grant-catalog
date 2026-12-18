@@ -232,7 +232,7 @@ strings for administrators. These strings do not affect issuance.
 
 In {{fig-view}}, the enterprise is `org-acme` at the IdP and
 `customer-acme` at the application. The entry permits
-`messages.read`, `messages.write`, or both. The API requires key
+`messages.read`, `messages.write`, or both. The entry requires grant
 binding using Demonstrating Proof of Possession (DPoP) {{RFC9449}}.
 
 ~~~ json
