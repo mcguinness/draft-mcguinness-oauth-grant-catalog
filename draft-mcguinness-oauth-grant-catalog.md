@@ -80,7 +80,9 @@ An OAuth Authorization Grant Catalog describes the JWT authorization
 grants an authorization server accepts from a trusted issuer for
 each tenant and protected resource. This specification defines how
 the issuer retrieves the catalog using OAuth and issues grants
-under locally approved entries. It defines mappings for Identity
+under locally approved entries, and what the authorization server
+checks when a client redeems such a grant. It defines mappings for
+Identity
 Assertion JWT Authorization Grants and Workload Authorization Grants
 and describes how to define other mappings.
 
