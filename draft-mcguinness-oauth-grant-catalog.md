@@ -190,10 +190,10 @@ The following four members are REQUIRED.
 : An array of objects, one per eligible target tenant. Each object
   contains a required `grant_catalog` string that identifies a catalog in
   `grant_catalogs`. The Resource Authorization Server MUST include
-  the target tenant identifier in `tenant_id` unless the server's
-  issuer identifier alone identifies the tenant. Each `tenant_id`
-  MUST be unique. The array MUST NOT contain more than one object
-  without `tenant_id`.
+  the target tenant identifier in `tenant_id` if and only if the
+  server's issuer identifier alone does not identify the tenant.
+  Each `tenant_id` MUST be unique. An object without `tenant_id`
+  MUST be the only object in the array.
 
 `grant_catalogs`
 : An array containing each referenced catalog exactly once and no
@@ -1486,6 +1486,10 @@ The RFC Editor is asked to remove this appendix before publication.
 * Limit catalog use to agreed tenants and profiles. Removing either
   from the agreement ends its approvals. Reverting to manual
   configuration requires a change to the agreement.
+
+* Require `tenant_id` exactly when the server's issuer identifier
+  does not identify the tenant, and allow an object without it only
+  as the sole tenant object.
 
 * Ignore media type parameters when validating a view.
 
