@@ -82,47 +82,65 @@ each tenant and protected resource. This specification defines how
 the issuer retrieves the catalog using OAuth and issues grants
 under locally approved entries, and what the authorization server
 checks when a client redeems such a grant. It defines mappings for
-Identity
-Assertion JWT Authorization Grants and Workload Authorization Grants
-and describes how to define other mappings.
+Identity Assertion JWT Authorization Grants and Workload
+Authorization Grants and describes how to define other mappings.
 
 --- middle
 
 # Introduction {#introduction}
 
-An enterprise wants an assistant to read messages on behalf of its
-employees. The enterprise's identity provider (IdP) issues an Identity
-Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}} to the assistant.
-The assistant redeems it at the application's authorization server
-for an access token to call the Messages API.
+An authorization server can accept JWT authorization grants
+{{RFC7523}} issued by another party. To issue a grant, the issuer
+needs to know which target tenants, protected resources, scopes,
+authorization details, claims, subject identifier formats, and
+grant binding methods the server accepts.
 
-The IdP needs the application's tenant identifier for the enterprise,
-the API's resource identifier, the scope for reading messages, and
-any key binding requirements. An administrator typically copies these
-values from documentation. Errors may surface only at redemption,
-after the assistant has received the claims in the grant.
+An administrator at the issuer typically copies these values from
+documentation, and a mistake or later change surfaces only when the
+authorization server rejects a grant. These requirements can vary
+by issuer, tenant, and grant profile.
+OAuth Authorization Server Metadata {{RFC8414}} and Protected Resource
+Metadata {{RFC9728}} describe public capabilities. Publishing
+relationship-specific requirements in this metadata could disclose
+trust relationships ({{Section 9.7 of ID-JAG}}).
 
-Two enterprises using the same API can have different requirements.
-Publishing them in Authorization Server Metadata {{RFC8414}} or
-Protected Resource Metadata {{RFC9728}} could disclose trust
-relationships ({{Section 9.7 of ID-JAG}}).
+This specification defines an OAuth Authorization Grant Catalog.
+Each trusted issuer retrieves, over OAuth, a view of the catalogs
+the authorization server offers it. The view identifies the eligible
+target tenants, and each tenant's catalog describes the grants the
+server accepts from that issuer. Each entry describes one way to
+issue a grant for one protected resource under one grant profile.
 
-The OAuth Authorization Grant Catalog lets the authorization server
-provide these requirements directly to each trusted issuer. Each
-entry describes one way to issue a grant for one resource. A monitoring
-agent using a Workload Authorization Grant (WAG) {{WAG}} on its own
-behalf needs a separate entry and approval for the same API.
-{: #overview}
+An administrator at the issuer decides which entries, or which parts
+of an entry, to approve for each target tenant. For example, the
+server might accept grants for
+both read and write access to a Messages API. The administrator can
+approve read access alone. Neither publishing nor approving an entry
+authorizes a client to obtain a grant or obliges the server to
+redeem one.
 
-The issuer retrieves the catalog and activates each profile separately.
-Once a profile is activated, every grant for that profile and
-relationship requires an approved entry. If the issuer cannot refresh
-the catalog within its local maximum age, issuance for activated
-profiles stops until a refresh succeeds.
+The issuer activates catalog-based issuance separately for each
+profile, replacing any manual configuration for that profile.
+Once a profile is activated, every grant for that profile
+and relationship requires an approved entry. The issuer refreshes
+the view to detect changes. If the view reaches its locally
+configured maximum age, issuance for activated profiles stops until
+a refresh succeeds. A withdrawn entry therefore stays in use no
+longer than that age, even if the issuer cannot reach the server.
 
-Each server decides whether to authorize a request. Trust establishment,
-client registration, and mapping client and subject identifiers
-between servers are outside the scope of this specification.
+This specification defines mappings for Identity Assertion JWT
+Authorization Grants (ID-JAGs) {{ID-JAG}} and Workload Authorization
+Grants (WAGs) {{WAG}}. A mapping defines how an approved entry becomes
+claims in a grant and what the authorization server checks when a
+client redeems the grant. Other JWT authorization grant profiles can
+define additional mappings.
+
+Establishing trust, registering clients, and mapping client and
+subject identifiers between servers are outside the scope of this
+specification.
+
+The rest of this document calls the issuer the Grant Issuer and the
+authorization server the Resource Authorization Server.
 
 # Conventions and Terminology {#conventions}
 
@@ -165,6 +183,13 @@ Relationship View
 
 Each eligible target tenant references one catalog in the
 Relationship View. Several tenants can share a catalog.
+
+In the Messages API example, an enterprise uses a messaging
+application and wants an assistant to read messages on behalf of
+its employees. The enterprise's identity provider (IdP) issues an
+ID-JAG to the assistant. The assistant redeems the grant at the
+application's authorization server for an access token to call the
+API.
 
 ## Relationship View {#relationship-view}
 
@@ -211,10 +236,9 @@ catalog, and entry objects can include `display` and `description`
 strings for administrators. These strings do not affect issuance.
 
 In {{fig-view}}, the enterprise is `org-acme` at the IdP and
-`customer-acme` at the application. The API accepts either or
-both scopes. It requires key binding using Demonstrating Proof of
-Possession (DPoP) {{RFC9449}}. The enterprise can approve read
-access alone.
+`customer-acme` at the application. The entry permits
+`messages.read`, `messages.write`, or both. The entry requires grant
+binding using Demonstrating Proof of Possession (DPoP) {{RFC9449}}.
 
 ~~~ json
 {
