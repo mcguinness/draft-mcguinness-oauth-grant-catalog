@@ -291,7 +291,7 @@ Table of Contents
 3.2.  Catalog Entry
 
    An entry describes one way to issue a grant for one resource under
-   one profile.  The following four members are required.
+   one profile.  The following four members are REQUIRED.
 
    id  The entry identifier (Section 3.1).
 
@@ -1625,8 +1625,9 @@ Document History
    *  Define common rules for JWT authorization grant profiles and add a
       WAG mapping alongside ID-JAG.  Require each profile to preserve
       the approved tenant and resource at redemption.  Require the
-      Resource Authorization Server to determine each grant's profile
-      without selecting a less restrictive one.
+      Resource Authorization Server to reject a grant whose profile is
+      ambiguous, and not to fall back to a less restrictive profile when
+      a required claim or binding is missing.
 
    *  Keep the OAuth retrieval protocol.  Remove the extension
       framework, supporting metadata, and the rationale and example

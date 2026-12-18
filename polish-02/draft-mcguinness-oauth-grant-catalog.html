@@ -1550,7 +1550,7 @@ access alone.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-catalog-entry" class="section-name selfRef">Catalog Entry</a>
         </h3>
 <p id="section-3.2-1">An entry describes one way to issue a grant for one resource under
-one profile. The following four members are required.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+one profile. The following four members are <span class="bcp14">REQUIRED</span>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.2-2">
           <dt id="section-3.2-2.1"><code>id</code></dt>
           <dd style="margin-left: 1.5em" id="section-3.2-2.2">
@@ -3337,8 +3337,9 @@ available to it (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf
           <p id="appendix-B-3.1.1">Define common rules for JWT authorization grant profiles and add
 a WAG mapping alongside ID-JAG. Require each profile to preserve
 the approved tenant and resource at redemption. Require the Resource
-Authorization Server to determine each grant's profile without
-selecting a less restrictive one.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
+Authorization Server to reject a grant whose profile is ambiguous,
+and not to fall back to a less restrictive profile when a required
+claim or binding is missing.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.2">
           <p id="appendix-B-3.2.1">Keep the OAuth retrieval protocol. Remove the extension framework,
