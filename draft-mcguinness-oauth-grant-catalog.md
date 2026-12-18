@@ -958,7 +958,8 @@ Scope
 : Within the approval, the IdP MAY grant a subset of the requested
   scopes. If the request includes `scope`, the IdP MUST skip an entry
   that would grant none of the requested scopes. The response cannot
-  report an empty scope ({{Section 4.3.4 of ID-JAG}}). If no resource
+  report an empty scope ({{Section 4.3.4 of ID-JAG}} and
+  {{Section 3.3 of RFC6749}}). If no resource
   remains, the IdP returns `invalid_target`. If the request omits
   `scope`, a predefined default scope ({{Section 3.3 of RFC6749}})
   can satisfy a requirement in {{issuing}}.
