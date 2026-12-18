@@ -1256,9 +1256,9 @@ key for client assertions.
 
 The Resource Authorization Server MUST determine the grant profile
 from trusted configuration and the validated grant context. It MUST
-reject a grant if it cannot determine the profile unambiguously.
-A missing required claim or binding MUST NOT cause the server to
-select a less restrictive profile.
+reject a grant with `invalid_grant` if it cannot determine the
+profile unambiguously. A missing required claim or binding MUST NOT
+cause the server to select a less restrictive profile.
 
 Replay detection cannot prevent the first use of a stolen assertion.
 Requiring client authentication or a DPoP-bound assertion prevents
