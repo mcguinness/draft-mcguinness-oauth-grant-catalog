@@ -1031,7 +1031,7 @@ grant type ({{Section 7.2 of ID-JAG}}).
 For `customer-acme`, the administrator approves only `messages.read`
 under revision `1` in {{fig-view}}. The assistant requests both
 scopes and proves possession of its DPoP key. The IdP grants read
-access only. The ID-JAG contains these claims.
+access only. The resulting ID-JAG contains the following claims.
 
 ~~~ json
 {
