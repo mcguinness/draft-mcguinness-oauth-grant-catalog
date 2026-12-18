@@ -131,7 +131,9 @@ a refresh succeeds.
 
 This specification defines mappings for Identity Assertion JWT
 Authorization Grants (ID-JAGs) {{ID-JAG}} and Workload Authorization
-Grants (WAGs) {{WAG}}. Other JWT authorization grant profiles can
+Grants (WAGs) {{WAG}}. A mapping defines how an approved entry becomes
+claims in a grant and what the authorization server checks when a
+client redeems the grant. Other JWT authorization grant profiles can
 define additional mappings.
 
 Establishing trust, registering clients, and mapping client and
