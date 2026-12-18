@@ -1467,8 +1467,8 @@ The RFC Editor is asked to remove this appendix before publication.
   a WAG mapping alongside ID-JAG. Require each profile to preserve
   the approved tenant and resource at redemption.
 
-* Retain OAuth retrieval. Remove the extension framework, supporting
-  metadata, and the rationale and example appendices.
+* Keep the OAuth retrieval protocol. Remove the extension framework,
+  supporting metadata, and the rationale and example appendices.
 
 * Remove Grant Issuer checks of Protected Resource Metadata
   ([issue 32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
