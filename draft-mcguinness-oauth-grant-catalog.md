@@ -1088,18 +1088,19 @@ mapping adds two constraints.
 
 * The provider MUST include the entry's `resource` in the WAG as
   a single `resource` URI string.
-* If the selected tenant has a `tenant_id`, the provider MUST include
-  it as `aud_tenant` unless the servers have agreed in advance that
-  the matched registration fixes the target tenant for the lifetime
-  of the grant.
+* If the servers have agreed in advance that the matched registration
+  fixes the target tenant for the lifetime of the grant, the provider
+  MUST NOT issue a WAG under that registration for any other tenant,
+  and it can omit `aud_tenant`. Otherwise, if the selected tenant has
+  a `tenant_id`, the provider MUST include it as `aud_tenant`.
 
 At redemption, the error rules in {{Section 7 of WAG}} apply. If a
 WAG lacks a required claim or contains conflicting target
-information, the Resource Authorization Server MUST reject it with
-`invalid_grant`.
-It MUST reject a request for a different resource with `invalid_target`
-and restrict the access token to the signed `resource` even if the
-request omits `resource`.
+information, such as an `aud_tenant` other than the tenant the
+matched registration fixes, the Resource Authorization Server MUST
+reject it with `invalid_grant`. It MUST reject a request for a
+different resource with `invalid_target` and restrict the access
+token to the signed `resource` even if the request omits `resource`.
 
 ### Entry Inputs {#wag-inputs}
 
@@ -1469,6 +1470,10 @@ The RFC Editor is asked to remove this appendix before publication.
   Authorization Server to reject a grant whose profile is ambiguous,
   and not to fall back to a less restrictive profile when a required
   claim or binding is missing.
+
+* For WAG, require the provider to issue under a registration that
+  fixes the target tenant only for that tenant, and the server to
+  reject a WAG whose `aud_tenant` differs from it.
 
 * Keep the OAuth retrieval protocol. Remove the extension framework,
   supporting metadata, and the rationale and example appendices.
