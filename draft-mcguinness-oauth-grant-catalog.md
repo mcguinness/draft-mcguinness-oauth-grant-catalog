@@ -92,8 +92,9 @@ and describes how to define other mappings.
 
 An authorization server can accept JWT authorization grants
 {{RFC7523}} issued by another party. To issue a grant, the issuer
-needs to know which protected resources, scopes, authorization
-details, claims, and key binding methods the server accepts.
+needs to know which target tenants, protected resources, scopes,
+authorization details, claims, subject identifier formats, and
+grant binding methods the server accepts.
 
 An administrator at the issuer typically copies these values from
 documentation, and a mistake or later change surfaces only when the
