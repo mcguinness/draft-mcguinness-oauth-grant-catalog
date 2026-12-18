@@ -150,9 +150,9 @@ Table of Contents
    its own behalf needs a separate entry and approval for the same API.
 
    The issuer retrieves the catalog and activates each profile
-   separately.  Once a profile is active, every grant for that profile
-   and relationship requires an approved entry.  If the issuer cannot
-   refresh the catalog within its local maximum age, issuance for
+   separately.  Once a profile is activated, every grant for that
+   profile and relationship requires an approved entry.  If the issuer
+   cannot refresh the catalog within its local maximum age, issuance for
    activated profiles stops until a refresh succeeds.
 
    Each server decides whether to authorize a request.  Trust
@@ -291,7 +291,7 @@ Table of Contents
 3.2.  Catalog Entry
 
    An entry describes one way to issue a grant for one resource under
-   one profile.  The following four members are required.
+   one profile.  The following four members are REQUIRED.
 
    id  The entry identifier (Section 3.1).
 
@@ -371,10 +371,11 @@ Table of Contents
    any permitted selection for another.  The Grant Issuer MUST NOT
    combine permissions from different entries in a single grant.
 
-   Use separate entries when one input depends on another.  For example,
-   suppose the Messages API accepts either read or write access per
-   grant and requires a department claim only for write access.  The
-   following array replaces entries in Figure 1.
+   When one input depends on another, the Resource Authorization Server
+   publishes separate entries.  For example, suppose the Messages API
+   accepts either read or write access per grant and requires a
+   department claim only for write access.  The following array replaces
+   the entries array in Figure 1.
 
    [
      {
@@ -495,9 +496,10 @@ Table of Contents
       of [JWT-DPOP]).
 
    The assertion MUST NOT include aud_tenant or identify a target
-   tenant, application client, end user, or workload.  Signing tenant
-   allows a Grant Issuer to use one client registration across issuer
-   tenants at a Resource Authorization Server.
+   tenant, application client, end user, or workload.  Because the
+   tenant claim is signed, a multi-tenant Grant Issuer can use one
+   client registration across its issuer tenants at a Resource
+   Authorization Server.
 
    The following example shows the claims for the relationship in
    Figure 1.
@@ -679,10 +681,11 @@ Table of Contents
        Duplicate member names anywhere, even within an entry, invalidate
        the document.
 
-   2.  authorization_server matches the configured issuer identifier of
-       the Resource Authorization Server. grant_issuer matches the
-       issuer and issuer tenant for which the Grant Issuer requested the
-       view, including the absence of tenant where applicable.
+   2.  The authorization_server member matches the configured issuer
+       identifier of the Resource Authorization Server.  The
+       grant_issuer member matches the issuer and issuer tenant for
+       which the Grant Issuer requested the view, including the absence
+       of tenant where applicable.
 
    3.  The document outside its entries conforms to Section 3.1.  Each
        entry is an object with a valid id unique within its catalog.
@@ -847,9 +850,9 @@ Table of Contents
 
 5.5.  Issuing a Grant
 
-   Once a profile is active, the Grant Issuer MUST NOT issue a grant for
-   that profile in the relationship without an active approval for an
-   entry in the installed view.  It MUST NOT fall back to manual
+   Once a profile is activated, the Grant Issuer MUST NOT issue a grant
+   for that profile in the relationship without an active approval for
+   an entry in the installed view.  It MUST NOT fall back to manual
    configuration if the view is empty, has expired, or cannot be
    refreshed.
 
@@ -1047,7 +1050,7 @@ Table of Contents
    For customer-acme, the administrator approves only messages.read
    under revision 1 in Figure 1.  The assistant requests both scopes and
    proves possession of its DPoP key.  The IdP grants read access only.
-   The ID-JAG contains these claims.
+   The resulting ID-JAG contains the following claims.
 
    {
      "iss": "https://idp.example/",
@@ -1107,9 +1110,9 @@ Table of Contents
       the matched registration fixes the target tenant for the lifetime
       of the grant.
 
-   At redemption, the error rules in Section 7 of [WAG] apply.  The
-   Resource Authorization Server MUST reject a WAG that lacks a required
-   claim or contains conflicting target information with invalid_grant.
+   At redemption, the error rules in Section 7 of [WAG] apply.  If a WAG
+   lacks a required claim or contains conflicting target information,
+   the Resource Authorization Server MUST reject it with invalid_grant.
    It MUST reject a request for a different resource with invalid_target
    and restrict the access token to the signed resource even if the
    request omits resource.
@@ -1149,10 +1152,10 @@ Table of Contents
 
             Figure 4: Messages API Entry for a Monitoring Agent
 
-   In this example, tenant distinguishes providers that share an issuer
-   identifier.  The servers have agreed that the registration fixes the
-   target tenant as customer-acme.  After approval of monitor, the
-   provider issues a WAG with the following claims.  The grant omits
+   In this example, the tenant claim distinguishes providers that share
+   an issuer identifier.  The servers have agreed that the registration
+   fixes the target tenant as customer-acme.  After approval of monitor,
+   the provider issues a WAG with the following claims.  The grant omits
    aud_tenant and client_id.
 
    {
@@ -1621,10 +1624,14 @@ Document History
 
    *  Define common rules for JWT authorization grant profiles and add a
       WAG mapping alongside ID-JAG.  Require each profile to preserve
-      the approved tenant and resource at redemption.
+      the approved tenant and resource at redemption.  Require the
+      Resource Authorization Server to reject a grant whose profile is
+      ambiguous, and not to fall back to a less restrictive profile when
+      a required claim or binding is missing.
 
-   *  Retain OAuth retrieval.  Remove the extension framework,
-      supporting metadata, and the rationale and example appendices.
+   *  Keep the OAuth retrieval protocol.  Remove the extension
+      framework, supporting metadata, and the rationale and example
+      appendices.
 
    *  Remove Grant Issuer checks of Protected Resource Metadata (issue
       32 (https://github.com/mcguinness/draft-mcguinness-oauth-grant-

@@ -1362,10 +1362,10 @@ agent using a Workload Authorization Grant (WAG) <span>[<a href="#WAG" class="ci
 behalf needs a separate entry and approval for the same API.<a href="#section-1-4" class="pilcrow">¶</a></p>
 </div>
 <p id="section-1-5">The issuer retrieves the catalog and activates each profile separately.
-Once a profile is active, every grant for that profile and relationship
-requires an approved entry. If the issuer cannot refresh the catalog
-within its local maximum age, issuance for activated profiles stops
-until a refresh succeeds.<a href="#section-1-5" class="pilcrow">¶</a></p>
+Once a profile is activated, every grant for that profile and
+relationship requires an approved entry. If the issuer cannot refresh
+the catalog within its local maximum age, issuance for activated
+profiles stops until a refresh succeeds.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <p id="section-1-6">Each server decides whether to authorize a request. Trust establishment,
 client registration, and mapping client and subject identifiers
 between servers are outside the scope of this specification.<a href="#section-1-6" class="pilcrow">¶</a></p>
@@ -1550,7 +1550,7 @@ access alone.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-catalog-entry" class="section-name selfRef">Catalog Entry</a>
         </h3>
 <p id="section-3.2-1">An entry describes one way to issue a grant for one resource under
-one profile. The following four members are required.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+one profile. The following four members are <span class="bcp14">REQUIRED</span>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.2-2">
           <dt id="section-3.2-2.1"><code>id</code></dt>
           <dd style="margin-left: 1.5em" id="section-3.2-2.2">
@@ -1667,10 +1667,11 @@ would require that scope even when the grant includes <code>messages.write</code
 <p id="section-3.3-5">Within one entry, any permitted selection for one input can accompany
 any permitted selection for another. The Grant Issuer <span class="bcp14">MUST NOT</span>
 combine permissions from different entries in a single grant.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
-<p id="section-3.3-6">Use separate entries when one input depends on another. For example,
-suppose the Messages API accepts either read or write access per
-grant and requires a <code>department</code> claim only for write access. The
-following array replaces <code>entries</code> in <a href="#fig-view" class="auto internal xref">Figure 1</a>.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
+<p id="section-3.3-6">When one input depends on another, the Resource Authorization Server
+publishes separate entries. For example, suppose the Messages API
+accepts either read or write access per grant and requires a
+<code>department</code> claim only for write access. The following array
+replaces the <code>entries</code> array in <a href="#fig-view" class="auto internal xref">Figure 1</a>.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
 <span id="name-alternative-entries-for-the"></span><div id="fig-alternatives">
 <figure id="figure-2">
           <div class="lang-json sourcecode" id="section-3.3-7.1">
@@ -1840,9 +1841,10 @@ contains the thumbprint of the Grant Issuer's DPoP key
         <dd class="break"></dd>
 </dl>
 <p id="section-4.2-4">The assertion <span class="bcp14">MUST NOT</span> include <code>aud_tenant</code> or identify a target
-tenant, application client, end user, or workload. Signing <code>tenant</code>
-allows a Grant Issuer to use one client registration across issuer
-tenants at a Resource Authorization Server.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+tenant, application client, end user, or workload. Because the
+<code>tenant</code> claim is signed, a multi-tenant Grant Issuer can use one
+client registration across its issuer tenants at a Resource
+Authorization Server.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.2-5">The following example shows the claims for the relationship in
 <a href="#fig-view" class="auto internal xref">Figure 1</a>.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.2-6">
@@ -2022,10 +2024,10 @@ staged or installed for that endpoint and relationship. An HTTP 304
 only if the Grant Issuer obtains current metadata (<a href="#composition" class="auto internal xref">Section 5.2</a>).<a href="#section-4.6-1" class="pilcrow">¶</a></p>
 <p id="section-4.6-2">This protocol is designed for views with up to several thousand
 tenant objects. To reduce transfer size, the Grant Issuer <span class="bcp14">SHOULD</span>
-advertise supported content
-codings in <code>Accept-Encoding</code> <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>. The server <span class="bcp14">SHOULD</span> compress
-the view when the Grant Issuer accepts a coding the server supports.
-Size limits apply after decompression (<a href="#sec-external" class="auto internal xref">Section 7.4</a>).<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+advertise supported content codings in <code>Accept-Encoding</code> <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>.
+The server <span class="bcp14">SHOULD</span> compress the view when the Grant Issuer accepts a
+coding the server supports. Size limits apply after decompression
+(<a href="#sec-external" class="auto internal xref">Section 7.4</a>).<a href="#section-4.6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="errors">
@@ -2085,10 +2087,11 @@ Duplicate member names anywhere, even within an entry, invalidate
 the document.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.2">
-            <p id="section-5.1-2.2.1"><code>authorization_server</code> matches the configured issuer identifier
-of the Resource Authorization Server. <code>grant_issuer</code> matches the
-issuer and issuer tenant for which the Grant Issuer requested the
-view, including the absence of <code>tenant</code> where applicable.<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.2.1">The <code>authorization_server</code> member matches the configured issuer
+identifier of the Resource Authorization Server. The <code>grant_issuer</code>
+member matches the issuer and issuer tenant for which the Grant
+Issuer requested the view, including the absence of <code>tenant</code> where
+applicable.<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.3">
             <p id="section-5.1-2.3.1">The document outside its entries conforms to <a href="#relationship-view" class="auto internal xref">Section 3.1</a>.
@@ -2275,7 +2278,7 @@ one, avoiding an interruption in issuance.<a href="#section-5.4-9" class="pilcro
         <h3 id="name-issuing-a-grant">
 <a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-issuing-a-grant" class="section-name selfRef">Issuing a Grant</a>
         </h3>
-<p id="section-5.5-1">Once a profile is active, the Grant Issuer <span class="bcp14">MUST NOT</span> issue a grant
+<p id="section-5.5-1">Once a profile is activated, the Grant Issuer <span class="bcp14">MUST NOT</span> issue a grant
 for that profile in the relationship without an active approval for
 an entry in the installed view. It <span class="bcp14">MUST NOT</span> fall back to manual
 configuration if the view is empty, has expired, or cannot be refreshed.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
@@ -2552,7 +2555,7 @@ grant type (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oaut
 <p id="section-6.1.5-1">For <code>customer-acme</code>, the administrator approves only <code>messages.read</code>
 under revision <code>1</code> in <a href="#fig-view" class="auto internal xref">Figure 1</a>. The assistant requests both
 scopes and proves possession of its DPoP key. The IdP grants read
-access only. The ID-JAG contains these claims.<a href="#section-6.1.5-1" class="pilcrow">¶</a></p>
+access only. The resulting ID-JAG contains the following claims.<a href="#section-6.1.5-1" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-6.1.5-2">
 <pre>
 {
@@ -2623,9 +2626,10 @@ the matched registration fixes the target tenant for the lifetime
 of the grant.<a href="#section-6.2.1-4.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-6.2.1-5">At redemption, the error rules in <span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-7" class="relref">Section 7</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span> apply. The
-Resource Authorization Server <span class="bcp14">MUST</span> reject a WAG that lacks a required
-claim or contains conflicting target information with <code>invalid_grant</code>.
+<p id="section-6.2.1-5">At redemption, the error rules in <span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-7" class="relref">Section 7</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span> apply. If a
+WAG lacks a required claim or contains conflicting target
+information, the Resource Authorization Server <span class="bcp14">MUST</span> reject it with
+<code>invalid_grant</code>.
 It <span class="bcp14">MUST</span> reject a request for a different resource with <code>invalid_target</code>
 and restrict the access token to the signed <code>resource</code> even if the
 request omits <code>resource</code>.<a href="#section-6.2.1-5" class="pilcrow">¶</a></p>
@@ -2677,11 +2681,11 @@ approval of this entry.<a href="#section-6.2.3-1" class="pilcrow">¶</a></p>
 <a href="#name-messages-api-entry-for-a-mo" class="selfRef">Messages API Entry for a Monitoring Agent</a>
             </figcaption></figure>
 </div>
-<p id="section-6.2.3-3">In this example, <code>tenant</code> distinguishes providers that share an
-issuer identifier. The servers have agreed that the registration
-fixes the target tenant as <code>customer-acme</code>. After approval of
-<code>monitor</code>, the provider issues a WAG with the following claims.
-The grant omits <code>aud_tenant</code> and <code>client_id</code>.<a href="#section-6.2.3-3" class="pilcrow">¶</a></p>
+<p id="section-6.2.3-3">In this example, the <code>tenant</code> claim distinguishes providers that
+share an issuer identifier. The servers have agreed that the
+registration fixes the target tenant as <code>customer-acme</code>. After
+approval of <code>monitor</code>, the provider issues a WAG with the following
+claims. The grant omits <code>aud_tenant</code> and <code>client_id</code>.<a href="#section-6.2.3-3" class="pilcrow">¶</a></p>
 <span id="name-wag-claims-for-the-monitori"></span><div id="fig-wag-grant">
 <figure id="figure-5">
             <div class="lang-json sourcecode" id="section-6.2.3-4.1">
@@ -3332,11 +3336,14 @@ available to it (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf
 <li class="normal" id="appendix-B-3.1">
           <p id="appendix-B-3.1.1">Define common rules for JWT authorization grant profiles and add
 a WAG mapping alongside ID-JAG. Require each profile to preserve
-the approved tenant and resource at redemption.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
+the approved tenant and resource at redemption. Require the Resource
+Authorization Server to reject a grant whose profile is ambiguous,
+and not to fall back to a less restrictive profile when a required
+claim or binding is missing.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.2">
-          <p id="appendix-B-3.2.1">Retain OAuth retrieval. Remove the extension framework, supporting
-metadata, and the rationale and example appendices.<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.2.1">Keep the OAuth retrieval protocol. Remove the extension framework,
+supporting metadata, and the rationale and example appendices.<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.3">
           <p id="appendix-B-3.3.1">Remove Grant Issuer checks of Protected Resource Metadata
