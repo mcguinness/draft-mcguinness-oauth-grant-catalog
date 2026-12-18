@@ -1320,9 +1320,9 @@ stored views and logs to those who manage the relationship. Following
 a URI in a view can disclose the relationship to another server's
 operator.
 
-A client may see claims before redeeming a grant. Administrators
-should approve only the claims and subject identifiers needed for
-the intended use. An `aliases` subject identifier
+A client can read the claims in a grant before redeeming it.
+Approving only the claims and subject identifiers needed for the
+intended use limits this disclosure. An `aliases` subject identifier
 ({{Section 3.2.8 of RFC9493}}) can carry several identifiers for the
 same subject, such as an email address and a telephone number.
 The Grant Issuer applies its release policy to each identifier.
