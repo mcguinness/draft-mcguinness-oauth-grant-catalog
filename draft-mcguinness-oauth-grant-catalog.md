@@ -721,8 +721,8 @@ obtains between retrievals. It takes resource identifiers from the
 catalog ({{entry}}) and does not use Protected Resource Metadata
 to determine whether an entry is usable.
 
-The following checks affect only the entry. The Grant Issuer
-MUST NOT use an entry if any of these conditions holds.
+The following checks affect only the entry, not the retrieval. The
+Grant Issuer MUST NOT use an entry if any of these conditions holds.
 
 * `authorization_grant_profiles_supported` is present but omits the
   entry's profile.
