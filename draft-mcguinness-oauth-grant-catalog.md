@@ -592,8 +592,8 @@ authenticated relationship and restrict it to the catalog endpoint
 and the `authorization_grant_catalog.read` scope. It SHOULD limit
 the token lifetime to a few minutes and MUST NOT issue a refresh
 token. For a DPoP-bound assertion, it MUST bind the token to the
-same key and return `DPoP` as the `token_type`
-({{Section 6 of JWT-DPOP}}).
+same key and return `DPoP` as the `token_type`. This excludes the
+bearer token that {{Section 6 of JWT-DPOP}} permits.
 
 The server MUST NOT issue a token for this resource or scope except
 in response to a request under {{token-request}}. It MUST NOT accept
