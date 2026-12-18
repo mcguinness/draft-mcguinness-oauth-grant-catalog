@@ -169,7 +169,8 @@ The view is a single JSON object {{RFC8259}} and MUST conform to
 I-JSON {{RFC7493}}. Implementations MUST compare identifiers and
 protocol values as strings without normalization
 ({{Section 6.2.1 of RFC3986}}). JSON `null` is invalid for every
-member defined here, even when the member is optional ({{validation}}).
+member defined in this document, even when the member is optional
+({{validation}}).
 
 The following four members are REQUIRED.
 
