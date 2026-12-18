@@ -745,9 +745,10 @@ metadata cannot add permissions to an entry.
 The Grant Issuer activates catalog use separately for each agreed
 profile in a relationship. All profiles share one view.
 
-**Before activation.** The Grant Issuer MAY review and approve
-entries in a staged or installed view while continuing to use its
-existing configuration for that profile. A staged view cannot
+**Before activation.** Until it activates a profile, the Grant Issuer
+MAY review and approve that profile's entries in a staged or
+installed view while continuing to use its existing configuration
+for that profile. A staged view cannot
 authorize issuance.
 
 **At activation.** When it first activates a profile in a relationship,
