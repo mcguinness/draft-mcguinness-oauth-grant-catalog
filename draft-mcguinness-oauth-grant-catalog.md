@@ -350,10 +350,11 @@ Within one entry, any permitted selection for one input can accompany
 any permitted selection for another. The Grant Issuer MUST NOT
 combine permissions from different entries in a single grant.
 
-Use separate entries when one input depends on another. For example,
-suppose the Messages API accepts either read or write access per
-grant and requires a `department` claim only for write access. The
-following array replaces `entries` in {{fig-view}}.
+When one input depends on another, the Resource Authorization Server
+publishes separate entries. For example, suppose the Messages API
+accepts either read or write access per grant and requires a
+`department` claim only for write access. The following array
+replaces the `entries` array in {{fig-view}}.
 
 ~~~ json
 [
