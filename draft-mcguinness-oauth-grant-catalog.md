@@ -1514,20 +1514,21 @@ Numbers in parentheses link to issues and pull requests.
 -02
 
   * Add WAG alongside ID-JAG and define common rules for JWT
-    authorization grants ([#37]). Preserve the approved tenant and
-    resource at redemption. Reject ambiguous grant profiles and
-    prevent fallback to a less restrictive profile.
+    authorization grants ([#37](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/37)).
+    Preserve the approved tenant and resource at redemption. Reject
+    ambiguous grant profiles and prevent fallback to a less
+    restrictive profile.
   * Keep OAuth retrieval. Remove the extension framework, supporting
-    metadata, and the rationale and example appendices ([#31]).
+    metadata, and the rationale and example appendices ([#31](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/31)).
     Ignore media type parameters. Require the Resource Authorization
     Server to use the resource identifier from Protected Resource
     Metadata when available. Drop Grant Issuer checks of that
-    metadata ([#32]).
+    metadata ([#32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
   * Require client authentication, a DPoP-bound assertion, or both
     for catalog access. Limit each relationship to one retrieval
     at a time. Check entries against current Authorization Server
     Metadata on every retrieval, including HTTP 304, and whenever
-    that metadata changes ([#34]).
+    that metadata changes ([#34](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/34)).
   * Limit catalog use to agreed tenants and profiles. Require
     agreement to add tenants, set the start of enforcement, or
     resume manual issuance. Removing a tenant or profile ends its
@@ -1535,37 +1536,28 @@ Numbers in parentheses link to issues and pull requests.
   * Require `tenant_id` unless the issuer identifier alone identifies
     the tenant. In that case, omit `tenant_id` and list only that
     tenant. Enforce fixed WAG tenant assignments at issuance and
-    redemption ([#41]).
+    redemption ([#41](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/41)).
   * Allow approval before activation. Require approved entries for
     activated profiles and stop issuance at the local maximum age
-    ([#33]). Suspend approval for malformed entries. End approval
-    when a tenant, catalog reference, or entry is withdrawn or a
-    well-formed entry changes revision. Check revision conflicts
-    only against active and suspended approvals.
+    ([#33](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/33)).
+    Suspend approval for malformed entries. End approval when a
+    tenant, catalog reference, or entry is withdrawn or a well-formed
+    entry changes revision. Check revision conflicts only against
+    active and suspended approvals.
   * For ID-JAG, skip entries that grant none of the requested scopes
-    ([#38]). Return `invalid_target` if no tenant is eligible or no
-    requested resource can be granted to an authorized client and
-    end user. Retain `access_denied` when the tenant has active
+    ([#38](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/38)).
+    Return `invalid_target` if no tenant is eligible or no requested
+    resource can be granted to an authorized client and end user.
+    Retain `access_denied` when the tenant has active
     approvals but none permits the client to act for the end user.
-  * Clarify processing and terminology ([#39], [#40]). Introduce
-    the catalog before the assistant example ([#42]).
+  * Clarify processing and terminology ([#39](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/39),
+    [#40](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/40)).
+    Introduce the catalog before the assistant example ([#42](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/42)).
 
 -01
 
-  * Restructure the document without changing requirements ([#30]).
+  * Restructure the document without changing requirements ([#30](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/30)).
 
 -00
 
   * Initial version.
-
-[#30]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/30
-[#31]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/31
-[#32]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32
-[#33]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/33
-[#34]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/34
-[#37]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/37
-[#38]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/38
-[#39]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/39
-[#40]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/40
-[#41]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/41
-[#42]: https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/42
