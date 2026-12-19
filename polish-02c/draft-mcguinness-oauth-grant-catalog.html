@@ -3376,9 +3376,10 @@ Numbers in parentheses link to issues and pull requests.<a href="#appendix-B-1" 
 <ul class="normal">
 <li class="normal" id="appendix-B-3.1">
           <p id="appendix-B-3.1.1">Add WAG alongside ID-JAG and define common rules for JWT
-authorization grants (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/37">#37</a>). Preserve the approved tenant and
-resource at redemption. Reject ambiguous grant profiles and
-prevent fallback to a less restrictive profile.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
+authorization grants (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/37">#37</a>).
+Preserve the approved tenant and resource at redemption. Reject
+ambiguous grant profiles and prevent fallback to a less
+restrictive profile.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.2">
           <p id="appendix-B-3.2.1">Keep OAuth retrieval. Remove the extension framework, supporting
@@ -3410,21 +3411,24 @@ redemption (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-
         <li class="normal" id="appendix-B-3.6">
           <p id="appendix-B-3.6.1">Allow approval before activation. Require approved entries for
 activated profiles and stop issuance at the local maximum age
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/33">#33</a>). Suspend approval for malformed entries. End approval
-when a tenant, catalog reference, or entry is withdrawn or a
-well-formed entry changes revision. Check revision conflicts
-only against active and suspended approvals.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/33">#33</a>).
+Suspend approval for malformed entries. End approval when a
+tenant, catalog reference, or entry is withdrawn or a well-formed
+entry changes revision. Check revision conflicts only against
+active and suspended approvals.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.7">
           <p id="appendix-B-3.7.1">For ID-JAG, skip entries that grant none of the requested scopes
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/38">#38</a>). Return <code>invalid_target</code> if no tenant is eligible or no
-requested resource can be granted to an authorized client and
-end user. Retain <code>access_denied</code> when the tenant has active
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/38">#38</a>).
+Return <code>invalid_target</code> if no tenant is eligible or no requested
+resource can be granted to an authorized client and end user.
+Retain <code>access_denied</code> when the tenant has active
 approvals but none permits the client to act for the end user.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.8">
-          <p id="appendix-B-3.8.1">Clarify processing and terminology (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/39">#39</a>, <a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/40">#40</a>). Introduce
-the catalog before the assistant example (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/42">#42</a>).<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.8.1">Clarify processing and terminology (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/39">#39</a>,
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/40">#40</a>).
+Introduce the catalog before the assistant example (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/42">#42</a>).<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-B-4">-01<a href="#appendix-B-4" class="pilcrow">¶</a></p>
