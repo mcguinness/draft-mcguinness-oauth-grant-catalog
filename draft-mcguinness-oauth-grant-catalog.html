@@ -1056,7 +1056,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 21 June 2027</td>
+<td class="center">Expires 22 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1069,12 +1069,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-grant-catalog-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-18" class="published">18 December 2026</time>
+<time datetime="2026-12-19" class="published">19 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-21">21 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-22">22 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1131,7 +1131,7 @@ Authorization Grants and describes how to define other mappings.<a href="#sectio
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 21 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 22 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1350,11 +1350,11 @@ grant binding methods the server accepts.<a href="#section-1-1" class="pilcrow">
 <p id="section-1-2">An administrator at the issuer typically copies these values from
 documentation, and a mistake or later change surfaces only when the
 authorization server rejects a grant. These requirements can vary
-by issuer, tenant, and grant profile.
-OAuth Authorization Server Metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> and Protected Resource
-Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> describe public capabilities. Publishing
-relationship-specific requirements in this metadata could disclose
-trust relationships (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.7" class="relref">Section 9.7</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-1-2" class="pilcrow">¶</a></p>
+by issuer, tenant, and grant profile. OAuth Authorization Server
+Metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> and Protected Resource Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>
+describe public capabilities. Publishing relationship-specific
+requirements in this metadata could disclose trust relationships
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.7" class="relref">Section 9.7</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">This specification defines an OAuth Authorization Grant Catalog.
 Each trusted issuer retrieves, over OAuth, a view of the catalogs
 the authorization server offers it. The view identifies the eligible
@@ -1363,11 +1363,10 @@ server accepts from that issuer. Each entry describes one way to
 issue a grant for one protected resource under one grant profile.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">An administrator at the issuer decides which entries, or which parts
 of an entry, to approve for each target tenant. For example, the
-server might accept grants for
-both read and write access to a Messages API. The administrator can
-approve read access alone. Neither publishing nor approving an entry
-authorizes a client to obtain a grant or obliges the server to
-redeem one.<a href="#section-1-4" class="pilcrow">¶</a></p>
+server might accept grants for both read and write access to a
+Messages API. The administrator can approve read access alone.
+Neither publishing nor approving an entry authorizes a client to
+obtain a grant or obliges the server to redeem one.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <p id="section-1-5">The issuer activates catalog-based issuance separately for each
 profile, replacing any manual configuration for that profile.
 Once a profile is activated, every grant for that profile
@@ -2190,8 +2189,8 @@ metadata cannot add permissions to an entry.<a href="#section-5.2-6" class="pilc
         <h3 id="name-activation-and-refresh">
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-activation-and-refresh" class="section-name selfRef">Activation and Refresh</a>
         </h3>
-<p id="section-5.3-1">The Grant Issuer activates catalog use separately for each agreed
-profile in a relationship. All profiles share one view.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-1">The Grant Issuer activates catalog-based issuance separately for
+each agreed profile in a relationship. All profiles share one view.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.3-2"><strong>Before activation.</strong> Until it activates a profile, the Grant Issuer
 <span class="bcp14">MAY</span> review and approve that profile's entries in a staged or
 installed view while continuing to use its existing configuration
@@ -2211,7 +2210,7 @@ interrupted response, or rejected view <span class="bcp14">MUST NOT</span> chang
 view or reset its age.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 <p id="section-5.3-5">The Grant Issuer <span class="bcp14">MUST NOT</span> resume manual issuance for an activated
 profile unless both servers explicitly agree outside this protocol
-to end catalog use for that profile in the relationship.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+to end catalog-based issuance for that profile in the relationship.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6"><strong>View lifetime.</strong> The Grant Issuer <span class="bcp14">MUST</span> configure a finite maximum
 age for each relationship. It <span class="bcp14">SHOULD</span> choose an age no longer than
 the delay it can tolerate in enforcing a withdrawal during an outage.
@@ -2435,10 +2434,10 @@ For example, the <code>write</code> entry in <a href="#fig-alternatives" class="
 scopes. If the request includes <code>scope</code>, the IdP <span class="bcp14">MUST</span> skip an entry
 that would grant none of the requested scopes. The response cannot
 report an empty scope (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> and
-<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). If no resource
-remains, the IdP returns <code>invalid_target</code>. If the request omits
-<code>scope</code>, a predefined default scope (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>)
-can satisfy a requirement in <a href="#issuing" class="auto internal xref">Section 5.5</a>.<a href="#section-6.1.1-6.4.1" class="pilcrow">¶</a></p>
+<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). If no resource remains, the IdP
+returns <code>invalid_target</code>. If the request omits <code>scope</code>, a predefined
+default scope (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) can satisfy a requirement
+in <a href="#issuing" class="auto internal xref">Section 5.5</a>.<a href="#section-6.1.1-6.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-6.1.1-6.5">Authorization details</dt>
@@ -2640,10 +2639,11 @@ which provider registration corresponds to <code>grant_issuer.tenant</code>.
 The WAG <span class="bcp14">MUST</span> carry the claim and value from that registration
 (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-6.3" class="relref">Section 6.3</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>). The agreed claim <span class="bcp14">MUST</span> be <code>tenant</code> or a
 claim that this mapping neither reserves nor prohibits (<a href="#profiles" class="auto internal xref">Section 6</a>
-and <a href="#wag-inputs" class="auto internal xref">Section 6.2.2</a>). Each server rejects a registration that names
-any other claim when the registration is configured. The claim name
-is reserved. Whenever the agreed claim changes, the provider <span class="bcp14">MUST</span>
-recheck entries against it (<a href="#validation" class="auto internal xref">Section 5.1</a>).<a href="#section-6.2.1-2" class="pilcrow">¶</a></p>
+and <a href="#wag-inputs" class="auto internal xref">Section 6.2.2</a>), other than <code>nickname</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-10" class="relref">Section 10</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>).
+Each server rejects a registration that names any other claim when
+the registration is configured. This mapping then reserves the
+agreed claim for the relationship. Whenever the agreed claim changes,
+the provider <span class="bcp14">MUST</span> recheck entries against it (<a href="#validation" class="auto internal xref">Section 5.1</a>).<a href="#section-6.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-6.2.1-3"><span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-5" class="relref">Section 5</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span> allows the Agent to request a resource at
 redemption. To preserve the approved target (<a href="#issuing" class="auto internal xref">Section 5.5</a>), this
 mapping adds two constraints.<a href="#section-6.2.1-3" class="pilcrow">¶</a></p>
@@ -2801,19 +2801,22 @@ enforce its current policy at redemption. A client can present a
 grant after the server changes or withdraws the corresponding entry.
 Likewise, ending an approval does not invalidate grants already
 issued under it.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
-<p id="section-7.1-2">Grants issued before the Resource Authorization Server begins
-enforcing a profile's redemption rules, such as grants issued under
-manual configuration, can lack claims that the mapping requires.
-Choosing a start after the Grant Issuer activates the profile and its
-earlier grants expire avoids rejecting them.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+<p id="section-7.1-2">Grants issued under manual configuration can lack claims that the
+mapping requires. The Resource Authorization Server rejects such
+grants once it begins enforcing the mapping's redemption rules.
+Until then, a grant issued after activation can be redeemed for a
+tenant or resource other than the approved one. The servers avoid
+this by agreeing that enforcement starts no later than activation
+(<a href="#as-metadata" class="auto internal xref">Section 4.1</a>). To keep earlier grants redeemable, the Grant
+Issuer can first stop issuing grants that lack those claims, and
+enforcement can start once the last of them expires.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 <p id="section-7.1-3">A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
-Issuer may never detect the expansion. Using a new scope value
+Issuer might never detect the expansion. Using a new scope value
 ensures that an administrator approves the expanded access first.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 <p id="section-7.1-4">Every revision change in a well-formed entry ends approval, even if
 the new rules appear more restrictive. An incorrect comparison could
-otherwise allow
-access beyond what the administrator approved.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+otherwise allow access beyond what the administrator approved.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 <p id="section-7.1-5">A failed refresh cannot tell the Grant Issuer whether the relationship
 has ended or the server is unavailable. Ending catalog access prevents
 further disclosure of the catalog but leaves the installed view in
@@ -2865,7 +2868,7 @@ Requiring client authentication or a DPoP-bound assertion prevents
 an attacker from obtaining a catalog access token with the assertion
 alone.<a href="#section-7.3-3" class="pilcrow">¶</a></p>
 <p id="section-7.3-4">Protecting catalog retrieval does not bind the grants described by
-the catalog. Anyone who obtains a bearer WAG may be able to redeem
+the catalog. Anyone who obtains a bearer WAG might be able to redeem
 it (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-10" class="relref">Section 10</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>).<a href="#section-7.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2878,7 +2881,7 @@ it (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload
 and TLS server authentication. A revision provides no integrity
 guarantee. An attacker who alters a view can mislead an administrator
 into approving a grant the server never offered. Tampering cannot
-override the server's checks at redemption, but the client may
+override the server's checks at redemption, but the client might
 already have received sensitive claims.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
 <p id="section-7.4-2">The Grant Issuer <span class="bcp14">SHOULD</span> limit response size after decompression
 and treat an oversized response as a failed retrieval.<a href="#section-7.4-2" class="pilcrow">¶</a></p>
@@ -2900,9 +2903,9 @@ claims a service requests. The Grant Issuer <span class="bcp14">SHOULD</span> li
 stored views and logs to those who manage the relationship. Following
 a URI in a view can disclose the relationship to another server's
 operator.<a href="#section-8-1" class="pilcrow">¶</a></p>
-<p id="section-8-2">A client may see claims before redeeming a grant. Administrators
-should approve only the claims and subject identifiers needed for
-the intended use. An <code>aliases</code> subject identifier
+<p id="section-8-2">A client can read the claims in a grant before redeeming it.
+Approving only the claims and subject identifiers needed for the
+intended use limits this disclosure. An <code>aliases</code> subject identifier
 (<span><a href="https://rfc-editor.org/rfc/rfc9493#section-3.2.8" class="relref">Section 3.2.8</a> of [<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>) can carry several identifiers for the
 same subject, such as an email address and a telephone number.
 The Grant Issuer applies its release policy to each identifier.<a href="#section-8-2" class="pilcrow">¶</a></p>
@@ -3372,91 +3375,71 @@ available to it (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf
       <h2 id="name-document-history">
 <a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
-<p id="appendix-B-1">The RFC Editor is asked to remove this appendix before publication.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-1">This non-normative appendix will be removed before publication.
+Numbers in parentheses link to issues and pull requests.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <p id="appendix-B-2">-02<a href="#appendix-B-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B-3.1">
-          <p id="appendix-B-3.1.1">Define common rules for JWT authorization grant profiles and add
-a WAG mapping alongside ID-JAG. Require each profile to preserve
-the approved tenant and resource at redemption. Require the Resource
-Authorization Server to reject a grant whose profile is ambiguous,
-and not to fall back to a less restrictive profile when a required
-claim or binding is missing.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.1.1">Add WAG alongside ID-JAG and define common rules for JWT
+authorization grants (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/37">#37</a>).
+Preserve the approved tenant and resource at redemption. Reject
+ambiguous grant profiles and prevent fallback to a less
+restrictive profile.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.2">
-          <p id="appendix-B-3.2.1">For WAG, require the provider to issue under a registration that
-fixes the target tenant only for that tenant, and the server to
-reject a WAG whose <code>aud_tenant</code> differs from it.<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.2.1">Keep OAuth retrieval. Remove the extension framework, supporting
+metadata, and the rationale and example appendices (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/31">#31</a>).
+Ignore media type parameters. Require the Resource Authorization
+Server to use the resource identifier from Protected Resource
+Metadata when available. Drop Grant Issuer checks of that
+metadata (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">#32</a>).<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.3">
-          <p id="appendix-B-3.3.1">Keep the OAuth retrieval protocol. Remove the extension framework,
-supporting metadata, and the rationale and example appendices.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.3.1">Require client authentication, a DPoP-bound assertion, or both
+for catalog access. Limit each relationship to one retrieval
+at a time. Check entries against current Authorization Server
+Metadata on every retrieval, including HTTP 304, and whenever
+that metadata changes (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/34">#34</a>).<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.4">
-          <p id="appendix-B-3.4.1">Remove Grant Issuer checks of Protected Resource Metadata
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32">issue 32</a>).
-Require the Resource Authorization Server to use the published
-resource identifier when available.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.4.1">Limit catalog use to agreed tenants and profiles. Require
+agreement to add tenants, set the start of enforcement, or
+resume manual issuance. Removing a tenant or profile ends its
+approvals.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.5">
-          <p id="appendix-B-3.5.1">Limit catalog use to agreed tenants and profiles. Removing either
-from the agreement ends its approvals. Reverting to manual
-configuration requires a change to the agreement. Add agreement on
-when the Resource Authorization Server starts enforcing each
-profile's redemption rules.<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.5.1">Require <code>tenant_id</code> unless the issuer identifier alone identifies
+the tenant. In that case, omit <code>tenant_id</code> and list only that
+tenant. Enforce fixed WAG tenant assignments at issuance and
+redemption (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/41">#41</a>).<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.6">
-          <p id="appendix-B-3.6.1">Require <code>tenant_id</code> exactly when the server's issuer identifier
-does not identify the tenant, and allow an object without it only
-as the sole tenant object.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.6.1">Allow approval before activation. Require approved entries for
+activated profiles and stop issuance at the local maximum age
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/33">#33</a>).
+Suspend approval for malformed entries. End approval when a
+tenant, catalog reference, or entry is withdrawn or a well-formed
+entry changes revision. Check revision conflicts only against
+active and suspended approvals.<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.7">
-          <p id="appendix-B-3.7.1">Require the Resource Authorization Server to obtain the Grant
-Issuer's agreement before adding a target tenant.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.7.1">For ID-JAG, skip entries that grant none of the requested scopes
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/38">#38</a>).
+Return <code>invalid_target</code> if no tenant is eligible or no requested
+resource can be granted to an authorized client and end user.
+Retain <code>access_denied</code> when the tenant has active
+approvals but none permits the client to act for the end user.<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.8">
-          <p id="appendix-B-3.8.1">Ignore media type parameters when validating a view.<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.9">
-          <p id="appendix-B-3.9.1">Require client authentication, a DPoP-bound assertion, or both
-when requesting a catalog access token.<a href="#appendix-B-3.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.10">
-          <p id="appendix-B-3.10.1">Allow approval before activation. Require approved entries for
-each activated profile. Require a local maximum age and stop
-issuance when the view expires.<a href="#appendix-B-3.10.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.11">
-          <p id="appendix-B-3.11.1">Check current Authorization Server Metadata on every retrieval,
-including HTTP 304, and recheck entries when metadata changes.
-Limit each relationship to one retrieval at a time.<a href="#appendix-B-3.11.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.12">
-          <p id="appendix-B-3.12.1">For ID-JAG, return <code>invalid_target</code> instead of <code>access_denied</code>
-when an authorized client and end user cannot obtain a grant for
-any requested resource. Retain <code>access_denied</code> when the selected
-tenant has active ID-JAG approvals but none permits the client
-to act for the end user.<a href="#appendix-B-3.12.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.13">
-          <p id="appendix-B-3.13.1">Skip entries that would grant none of the requested ID-JAG scopes.
-Return <code>invalid_target</code> when no eligible target tenant can be
-selected.<a href="#appendix-B-3.13.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.14">
-          <p id="appendix-B-3.14.1">Limit revision conflict checks to active and suspended approvals
-in the same relationship.<a href="#appendix-B-3.14.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.15">
-          <p id="appendix-B-3.15.1">Require fresh approval after withdrawal of a tenant, catalog
-reference, or entry, or a revision change in a well-formed entry.
-A malformed entry suspends approval.<a href="#appendix-B-3.15.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.8.1">Clarify processing and terminology (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/39">#39</a>,
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/40">#40</a>).
+Introduce the catalog before the assistant example (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/42">#42</a>).<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-B-4">-01<a href="#appendix-B-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B-5.1">
-          <p id="appendix-B-5.1.1">Restructure the document without changing protocol requirements.<a href="#appendix-B-5.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-5.1.1">Restructure the document without changing requirements (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/30">#30</a>).<a href="#appendix-B-5.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-B-6">-00<a href="#appendix-B-6" class="pilcrow">¶</a></p>
