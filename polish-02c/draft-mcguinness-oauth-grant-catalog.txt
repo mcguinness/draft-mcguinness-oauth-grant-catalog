@@ -1131,9 +1131,10 @@ Table of Contents
    WAG MUST carry the claim and value from that registration
    (Section 6.3 of [WAG]).  The agreed claim MUST be tenant or a claim
    that this mapping neither reserves nor prohibits (Section 6 and
-   Section 6.2.2).  Each server rejects a registration that names any
-   other claim when the registration is configured.  This mapping then
-   reserves the agreed claim.  Whenever the agreed claim changes, the
+   Section 6.2.2), other than nickname (Section 10 of [WAG]).  Each
+   server rejects a registration that names any other claim when the
+   registration is configured.  This mapping then reserves the agreed
+   claim for the relationship.  Whenever the agreed claim changes, the
    provider MUST recheck entries against it (Section 5.1).
 
    Section 5 of [WAG] allows the Agent to request a resource at
@@ -1251,11 +1252,15 @@ Table of Contents
    Likewise, ending an approval does not invalidate grants already
    issued under it.
 
-   Grants issued before the Resource Authorization Server begins
-   enforcing a profile's redemption rules, such as grants issued under
-   manual configuration, can lack claims that the mapping requires.
-   Starting enforcement after the Grant Issuer activates the profile and
-   its earlier grants expire avoids rejecting them.
+   Grants issued under manual configuration can lack claims that the
+   mapping requires.  The Resource Authorization Server rejects such
+   grants once it begins enforcing the mapping's redemption rules.
+   Until then, a grant issued after activation can be redeemed for a
+   tenant or resource other than the approved one.  The servers avoid
+   this by agreeing that enforcement starts no later than activation
+   (Section 4.1).  To keep earlier grants redeemable, the Grant Issuer
+   can first stop issuing grants that lack those claims, and enforcement
+   can start once the last of them expires.
 
    A resource can expand the operations a scope permits without changing
    its name.  Unless the server changes the entry's revision, the Grant

@@ -2639,9 +2639,10 @@ which provider registration corresponds to <code>grant_issuer.tenant</code>.
 The WAG <span class="bcp14">MUST</span> carry the claim and value from that registration
 (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-6.3" class="relref">Section 6.3</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>). The agreed claim <span class="bcp14">MUST</span> be <code>tenant</code> or a
 claim that this mapping neither reserves nor prohibits (<a href="#profiles" class="auto internal xref">Section 6</a>
-and <a href="#wag-inputs" class="auto internal xref">Section 6.2.2</a>). Each server rejects a registration that names
-any other claim when the registration is configured. This mapping
-then reserves the agreed claim. Whenever the agreed claim changes,
+and <a href="#wag-inputs" class="auto internal xref">Section 6.2.2</a>), other than <code>nickname</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-10" class="relref">Section 10</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span>).
+Each server rejects a registration that names any other claim when
+the registration is configured. This mapping then reserves the
+agreed claim for the relationship. Whenever the agreed claim changes,
 the provider <span class="bcp14">MUST</span> recheck entries against it (<a href="#validation" class="auto internal xref">Section 5.1</a>).<a href="#section-6.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-6.2.1-3"><span><a href="https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant-02#section-5" class="relref">Section 5</a> of [<a href="#WAG" class="cite xref">WAG</a>]</span> allows the Agent to request a resource at
 redemption. To preserve the approved target (<a href="#issuing" class="auto internal xref">Section 5.5</a>), this
@@ -2800,11 +2801,15 @@ enforce its current policy at redemption. A client can present a
 grant after the server changes or withdraws the corresponding entry.
 Likewise, ending an approval does not invalidate grants already
 issued under it.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
-<p id="section-7.1-2">Grants issued before the Resource Authorization Server begins
-enforcing a profile's redemption rules, such as grants issued under
-manual configuration, can lack claims that the mapping requires.
-Starting enforcement after the Grant Issuer activates the profile
-and its earlier grants expire avoids rejecting them.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+<p id="section-7.1-2">Grants issued under manual configuration can lack claims that the
+mapping requires. The Resource Authorization Server rejects such
+grants once it begins enforcing the mapping's redemption rules.
+Until then, a grant issued after activation can be redeemed for a
+tenant or resource other than the approved one. The servers avoid
+this by agreeing that enforcement starts no later than activation
+(<a href="#as-metadata" class="auto internal xref">Section 4.1</a>). To keep earlier grants redeemable, the Grant
+Issuer can first stop issuing grants that lack those claims, and
+enforcement can start once the last of them expires.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 <p id="section-7.1-3">A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
 Issuer might never detect the expansion. Using a new scope value
