@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        18 December 2026
-Expires: 21 June 2027
+Intended status: Standards Track                        19 December 2026
+Expires: 22 June 2027
 
 
                    OAuth Authorization Grant Catalog
@@ -55,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 21 June 2027.
+   This Internet-Draft will expire on 22 June 2027.
 
 Copyright Notice
 
@@ -1668,76 +1668,70 @@ Open Questions
 
 Document History
 
-   The RFC Editor is asked to remove this appendix before publication.
+   This non-normative appendix will be removed before publication.
+   Numbers in parentheses link to issues and pull requests.
 
    -02
 
-   *  Define common rules for JWT authorization grant profiles and add a
-      WAG mapping alongside ID-JAG.  Require each profile to preserve
-      the approved tenant and resource at redemption.  Require the
-      Resource Authorization Server to reject a grant whose profile is
-      ambiguous, and not to fall back to a less restrictive profile when
-      a required claim or binding is missing.
+   *  Add WAG alongside ID-JAG and define common rules for JWT
+      authorization grants (#37 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-grant-catalog/pull/37)).  Preserve the approved
+      tenant and resource at redemption.  Reject ambiguous grant
+      profiles and prevent fallback to a less restrictive profile.
 
-   *  For WAG, require the provider to issue under a registration that
-      fixes the target tenant only for that tenant, and the server to
-      reject a WAG whose aud_tenant differs from it.
+   *  Keep OAuth retrieval.  Remove the extension framework, supporting
+      metadata, and the rationale and example appendices (#31
+      (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
+      catalog/pull/31)).  Ignore media type parameters.  Require the
+      Resource Authorization Server to use the resource identifier from
+      Protected Resource Metadata when available.  Drop Grant Issuer
+      checks of that metadata (#32 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-grant-catalog/issues/32)).
 
-   *  Keep the OAuth retrieval protocol.  Remove the extension
-      framework, supporting metadata, and the rationale and example
-      appendices.
+   *  Require client authentication, a DPoP-bound assertion, or both for
+      catalog access.  Limit each relationship to one retrieval at a
+      time.  Check entries against current Authorization Server Metadata
+      on every retrieval, including HTTP 304, and whenever that metadata
+      changes (#34 (https://github.com/mcguinness/draft-mcguinness-
+      oauth-grant-catalog/pull/34)).
 
-   *  Remove Grant Issuer checks of Protected Resource Metadata (issue
-      32 (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
-      catalog/issues/32)).  Require the Resource Authorization Server to
-      use the published resource identifier when available.
+   *  Limit catalog use to agreed tenants and profiles.  Require
+      agreement to add tenants, set the start of enforcement, or resume
+      manual issuance.  Removing a tenant or profile ends its approvals.
 
-   *  Limit catalog use to agreed tenants and profiles.  Removing either
-      from the agreement ends its approvals.  Reverting to manual
-      configuration requires a change to the agreement.  Add agreement
-      on when the Resource Authorization Server starts enforcing each
-      profile's redemption rules.
-
-   *  Require tenant_id exactly when the server's issuer identifier does
-      not identify the tenant, and allow an object without it only as
-      the sole tenant object.
-
-   *  Require the Resource Authorization Server to obtain the Grant
-      Issuer's agreement before adding a target tenant.
-
-   *  Ignore media type parameters when validating a view.
-
-   *  Require client authentication, a DPoP-bound assertion, or both
-      when requesting a catalog access token.
+   *  Require tenant_id unless the issuer identifier alone identifies
+      the tenant.  In that case, omit tenant_id and list only that
+      tenant.  Enforce fixed WAG tenant assignments at issuance and
+      redemption (#41 (https://github.com/mcguinness/draft-mcguinness-
+      oauth-grant-catalog/pull/41)).
 
    *  Allow approval before activation.  Require approved entries for
-      each activated profile.  Require a local maximum age and stop
-      issuance when the view expires.
+      activated profiles and stop issuance at the local maximum age (#33
+      (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
+      catalog/pull/33)).  Suspend approval for malformed entries.  End
+      approval when a tenant, catalog reference, or entry is withdrawn
+      or a well-formed entry changes revision.  Check revision conflicts
+      only against active and suspended approvals.
 
-   *  Check current Authorization Server Metadata on every retrieval,
-      including HTTP 304, and recheck entries when metadata changes.
-      Limit each relationship to one retrieval at a time.
+   *  For ID-JAG, skip entries that grant none of the requested scopes
+      (#38 (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
+      catalog/pull/38)).  Return invalid_target if no tenant is eligible
+      or no requested resource can be granted to an authorized client
+      and end user.  Retain access_denied when the tenant has active
+      approvals but none permits the client to act for the end user.
 
-   *  For ID-JAG, return invalid_target instead of access_denied when an
-      authorized client and end user cannot obtain a grant for any
-      requested resource.  Retain access_denied when the selected tenant
-      has active ID-JAG approvals but none permits the client to act for
-      the end user.
-
-   *  Skip entries that would grant none of the requested ID-JAG scopes.
-      Return invalid_target when no eligible target tenant can be
-      selected.
-
-   *  Limit revision conflict checks to active and suspended approvals
-      in the same relationship.
-
-   *  Require fresh approval after withdrawal of a tenant, catalog
-      reference, or entry, or a revision change in a well-formed entry.
-      A malformed entry suspends approval.
+   *  Clarify processing and terminology (#39
+      (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
+      catalog/pull/39), #40 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-grant-catalog/pull/40)).  Introduce the catalog
+      before the assistant example (#42 (https://github.com/mcguinness/
+      draft-mcguinness-oauth-grant-catalog/pull/42)).
 
    -01
 
-   *  Restructure the document without changing protocol requirements.
+   *  Restructure the document without changing requirements (#30
+      (https://github.com/mcguinness/draft-mcguinness-oauth-grant-
+      catalog/pull/30)).
 
    -00
 
