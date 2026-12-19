@@ -1226,11 +1226,15 @@ grant after the server changes or withdraws the corresponding entry.
 Likewise, ending an approval does not invalidate grants already
 issued under it.
 
-Grants issued before the Resource Authorization Server begins
-enforcing a profile's redemption rules, such as grants issued under
-manual configuration, can lack claims that the mapping requires.
-Starting enforcement after the Grant Issuer activates the profile
-and its earlier grants expire avoids rejecting them.
+Grants issued under manual configuration can lack claims that the
+mapping requires. The Resource Authorization Server rejects such
+grants once it begins enforcing the mapping's redemption rules.
+Until then, a grant issued after activation can be redeemed for a
+tenant or resource other than the approved one. The servers avoid
+this by agreeing that enforcement starts no later than activation
+({{as-metadata}}). To keep earlier grants redeemable, the Grant
+Issuer can first stop issuing grants that lack those claims, and
+enforcement can start once the last of them expires.
 
 A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
