@@ -98,11 +98,11 @@ grant binding methods the server accepts.
 An administrator at the issuer typically copies these values from
 documentation, and a mistake or later change surfaces only when the
 authorization server rejects a grant. These requirements can vary
-by issuer, tenant, and grant profile.
-OAuth Authorization Server Metadata {{RFC8414}} and Protected Resource
-Metadata {{RFC9728}} describe public capabilities. Publishing
-relationship-specific requirements in this metadata could disclose
-trust relationships ({{Section 9.7 of ID-JAG}}).
+by issuer, tenant, and grant profile. OAuth Authorization Server
+Metadata {{RFC8414}} and Protected Resource Metadata {{RFC9728}}
+describe public capabilities. Publishing relationship-specific
+requirements in this metadata could disclose trust relationships
+({{Section 9.7 of ID-JAG}}).
 
 This specification defines an OAuth Authorization Grant Catalog.
 Each trusted issuer retrieves, over OAuth, a view of the catalogs
@@ -113,11 +113,10 @@ issue a grant for one protected resource under one grant profile.
 
 An administrator at the issuer decides which entries, or which parts
 of an entry, to approve for each target tenant. For example, the
-server might accept grants for
-both read and write access to a Messages API. The administrator can
-approve read access alone. Neither publishing nor approving an entry
-authorizes a client to obtain a grant or obliges the server to
-redeem one.
+server might accept grants for both read and write access to a
+Messages API. The administrator can approve read access alone.
+Neither publishing nor approving an entry authorizes a client to
+obtain a grant or obliges the server to redeem one.
 
 The issuer activates catalog-based issuance separately for each
 profile, replacing any manual configuration for that profile.
@@ -775,8 +774,8 @@ metadata cannot add permissions to an entry.
 
 ## Activation and Refresh {#activation}
 
-The Grant Issuer activates catalog use separately for each agreed
-profile in a relationship. All profiles share one view.
+The Grant Issuer activates catalog-based issuance separately for
+each agreed profile in a relationship. All profiles share one view.
 
 **Before activation.** Until it activates a profile, the Grant Issuer
 MAY review and approve that profile's entries in a staged or
@@ -800,7 +799,7 @@ view or reset its age.
 
 The Grant Issuer MUST NOT resume manual issuance for an activated
 profile unless both servers explicitly agree outside this protocol
-to end catalog use for that profile in the relationship.
+to end catalog-based issuance for that profile in the relationship.
 
 **View lifetime.** The Grant Issuer MUST configure a finite maximum
 age for each relationship. It SHOULD choose an age no longer than
@@ -986,10 +985,10 @@ Scope
   scopes. If the request includes `scope`, the IdP MUST skip an entry
   that would grant none of the requested scopes. The response cannot
   report an empty scope ({{Section 4.3.4 of ID-JAG}} and
-  {{Section 3.3 of RFC6749}}). If no resource
-  remains, the IdP returns `invalid_target`. If the request omits
-  `scope`, a predefined default scope ({{Section 3.3 of RFC6749}})
-  can satisfy a requirement in {{issuing}}.
+  {{Section 3.3 of RFC6749}}). If no resource remains, the IdP
+  returns `invalid_target`. If the request omits `scope`, a predefined
+  default scope ({{Section 3.3 of RFC6749}}) can satisfy a requirement
+  in {{issuing}}.
 
 Authorization details
 : Within the approval, the IdP MAY modify, filter, or omit authorization
@@ -1113,10 +1112,11 @@ which provider registration corresponds to `grant_issuer.tenant`.
 The WAG MUST carry the claim and value from that registration
 ({{Section 6.3 of WAG}}). The agreed claim MUST be `tenant` or a
 claim that this mapping neither reserves nor prohibits ({{profiles}}
-and {{wag-inputs}}). Each server rejects a registration that names
-any other claim when the registration is configured. The claim name
-is reserved. Whenever the agreed claim changes, the provider MUST
-recheck entries against it ({{validation}}).
+and {{wag-inputs}}), other than `nickname` ({{Section 10 of WAG}}).
+Each server rejects a registration that names any other claim when
+the registration is configured. This mapping then reserves the
+agreed claim for the relationship. Whenever the agreed claim changes,
+the provider MUST recheck entries against it ({{validation}}).
 
 {{Section 5 of WAG}} allows the Agent to request a resource at
 redemption. To preserve the approved target ({{issuing}}), this
@@ -1227,21 +1227,24 @@ grant after the server changes or withdraws the corresponding entry.
 Likewise, ending an approval does not invalidate grants already
 issued under it.
 
-Grants issued before the Resource Authorization Server begins
-enforcing a profile's redemption rules, such as grants issued under
-manual configuration, can lack claims that the mapping requires.
-Choosing a start after the Grant Issuer activates the profile and its
-earlier grants expire avoids rejecting them.
+Grants issued under manual configuration can lack claims that the
+mapping requires. The Resource Authorization Server rejects such
+grants once it begins enforcing the mapping's redemption rules.
+Until then, a grant issued after activation can be redeemed for a
+tenant or resource other than the approved one. The servers avoid
+this by agreeing that enforcement starts no later than activation
+({{as-metadata}}). To keep earlier grants redeemable, the Grant
+Issuer can first stop issuing grants that lack those claims, and
+enforcement can start once the last of them expires.
 
 A resource can expand the operations a scope permits without changing
 its name. Unless the server changes the entry's revision, the Grant
-Issuer may never detect the expansion. Using a new scope value
+Issuer might never detect the expansion. Using a new scope value
 ensures that an administrator approves the expanded access first.
 
 Every revision change in a well-formed entry ends approval, even if
 the new rules appear more restrictive. An incorrect comparison could
-otherwise allow
-access beyond what the administrator approved.
+otherwise allow access beyond what the administrator approved.
 
 A failed refresh cannot tell the Grant Issuer whether the relationship
 has ended or the server is unavailable. Ending catalog access prevents
@@ -1292,7 +1295,7 @@ an attacker from obtaining a catalog access token with the assertion
 alone.
 
 Protecting catalog retrieval does not bind the grants described by
-the catalog. Anyone who obtains a bearer WAG may be able to redeem
+the catalog. Anyone who obtains a bearer WAG might be able to redeem
 it ({{Section 10 of WAG}}).
 
 ## Response Integrity and External References {#sec-external}
@@ -1301,7 +1304,7 @@ The view is unsigned. Its integrity depends on validated metadata
 and TLS server authentication. A revision provides no integrity
 guarantee. An attacker who alters a view can mislead an administrator
 into approving a grant the server never offered. Tampering cannot
-override the server's checks at redemption, but the client may
+override the server's checks at redemption, but the client might
 already have received sensitive claims.
 
 The Grant Issuer SHOULD limit response size after decompression
@@ -1320,9 +1323,9 @@ stored views and logs to those who manage the relationship. Following
 a URI in a view can disclose the relationship to another server's
 operator.
 
-A client may see claims before redeeming a grant. Administrators
-should approve only the claims and subject identifiers needed for
-the intended use. An `aliases` subject identifier
+A client can read the claims in a grant before redeeming it.
+Approving only the claims and subject identifiers needed for the
+intended use limits this disclosure. An `aliases` subject identifier
 ({{Section 3.2.8 of RFC9493}}) can carry several identifiers for the
 same subject, such as an email address and a telephone number.
 The Grant Issuer applies its release policy to each identifier.
@@ -1505,76 +1508,56 @@ The RFC Editor is asked to remove this appendix before publication.
 # Document History
 {:numbered="false"}
 
-The RFC Editor is asked to remove this appendix before publication.
+This non-normative appendix will be removed before publication.
+Numbers in parentheses link to issues and pull requests.
 
 -02
 
-* Define common rules for JWT authorization grant profiles and add
-  a WAG mapping alongside ID-JAG. Require each profile to preserve
-  the approved tenant and resource at redemption. Require the Resource
-  Authorization Server to reject a grant whose profile is ambiguous,
-  and not to fall back to a less restrictive profile when a required
-  claim or binding is missing.
-
-* For WAG, require the provider to issue under a registration that
-  fixes the target tenant only for that tenant, and the server to
-  reject a WAG whose `aud_tenant` differs from it.
-
-* Keep the OAuth retrieval protocol. Remove the extension framework,
-  supporting metadata, and the rationale and example appendices.
-
-* Remove Grant Issuer checks of Protected Resource Metadata
-  ([issue 32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
-  Require the Resource Authorization Server to use the published
-  resource identifier when available.
-
-* Limit catalog use to agreed tenants and profiles. Removing either
-  from the agreement ends its approvals. Reverting to manual
-  configuration requires a change to the agreement. Add agreement on
-  when the Resource Authorization Server starts enforcing each
-  profile's redemption rules.
-
-* Require `tenant_id` exactly when the server's issuer identifier
-  does not identify the tenant, and allow an object without it only
-  as the sole tenant object.
-
-* Require the Resource Authorization Server to obtain the Grant
-  Issuer's agreement before adding a target tenant.
-
-* Ignore media type parameters when validating a view.
-
-* Require client authentication, a DPoP-bound assertion, or both
-  when requesting a catalog access token.
-
-* Allow approval before activation. Require approved entries for
-  each activated profile. Require a local maximum age and stop
-  issuance when the view expires.
-
-* Check current Authorization Server Metadata on every retrieval,
-  including HTTP 304, and recheck entries when metadata changes.
-  Limit each relationship to one retrieval at a time.
-
-* For ID-JAG, return `invalid_target` instead of `access_denied`
-  when an authorized client and end user cannot obtain a grant for
-  any requested resource. Retain `access_denied` when the selected
-  tenant has active ID-JAG approvals but none permits the client
-  to act for the end user.
-
-* Skip entries that would grant none of the requested ID-JAG scopes.
-  Return `invalid_target` when no eligible target tenant can be
-  selected.
-
-* Limit revision conflict checks to active and suspended approvals
-  in the same relationship.
-
-* Require fresh approval after withdrawal of a tenant, catalog
-  reference, or entry, or a revision change in a well-formed entry.
-  A malformed entry suspends approval.
+  * Add WAG alongside ID-JAG and define common rules for JWT
+    authorization grants ([#37](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/37)).
+    Preserve the approved tenant and resource at redemption. Reject
+    ambiguous grant profiles and prevent fallback to a less
+    restrictive profile.
+  * Keep OAuth retrieval. Remove the extension framework, supporting
+    metadata, and the rationale and example appendices ([#31](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/31)).
+    Ignore media type parameters. Require the Resource Authorization
+    Server to use the resource identifier from Protected Resource
+    Metadata when available. Drop Grant Issuer checks of that
+    metadata ([#32](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/issues/32)).
+  * Require client authentication, a DPoP-bound assertion, or both
+    for catalog access. Limit each relationship to one retrieval
+    at a time. Check entries against current Authorization Server
+    Metadata on every retrieval, including HTTP 304, and whenever
+    that metadata changes ([#34](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/34)).
+  * Limit catalog use to agreed tenants and profiles. Require
+    agreement to add tenants, set the start of enforcement, or
+    resume manual issuance. Removing a tenant or profile ends its
+    approvals.
+  * Require `tenant_id` unless the issuer identifier alone identifies
+    the tenant. In that case, omit `tenant_id` and list only that
+    tenant. Enforce fixed WAG tenant assignments at issuance and
+    redemption ([#41](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/41)).
+  * Allow approval before activation. Require approved entries for
+    activated profiles and stop issuance at the local maximum age
+    ([#33](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/33)).
+    Suspend approval for malformed entries. End approval when a
+    tenant, catalog reference, or entry is withdrawn or a well-formed
+    entry changes revision. Check revision conflicts only against
+    active and suspended approvals.
+  * For ID-JAG, skip entries that grant none of the requested scopes
+    ([#38](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/38)).
+    Return `invalid_target` if no tenant is eligible or no requested
+    resource can be granted to an authorized client and end user.
+    Retain `access_denied` when the tenant has active
+    approvals but none permits the client to act for the end user.
+  * Clarify processing and terminology ([#39](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/39),
+    [#40](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/40)).
+    Introduce the catalog before the assistant example ([#42](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/42)).
 
 -01
 
-* Restructure the document without changing protocol requirements.
+  * Restructure the document without changing requirements ([#30](https://github.com/mcguinness/draft-mcguinness-oauth-grant-catalog/pull/30)).
 
 -00
 
-* Initial version.
+  * Initial version.
